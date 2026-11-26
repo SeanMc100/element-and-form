@@ -420,6 +420,10 @@ const POWERS = [
     edge: "Your ease with people is a real advantage: you meet more people in a year than most do in five. Stay long enough for a few of them to become lifelong, and you get both the range and the roots. The same goes for work: your range plus one thing you stick with is a rare combination.",
     week: ["Pick one person from a group you drifted away from and reach out with an actual plan.", "Say yes to a second or third hangout with someone new instead of moving on."],
     drains: "Obligation for its own sake. Groups that expect you to always be there. Heavy situations with no way out.",
+    amps: [
+      { strength: "You can walk into almost any group and belong within weeks.", name: "Becoming a connector", summit: "Become the person who brings people together on purpose, with a group or tradition that exists because of you.", steps: ["Introduce two people you know who should meet.", "Invite people from different circles to the same plan.", "Host something small that mixes your groups.", "Start a recurring thing, like a dinner, a game night or a run club, that people come back to."] },
+      { strength: "New people, places and fresh starts don’t scare you.", name: "Range as an advantage", summit: "Turn your range into work: a role where meeting people and adapting fast is the job.", steps: ["List the different worlds you’ve moved through and what each one taught you.", "Reach out to one person in a field you’re curious about.", "Go to an event where you know nobody, on purpose, and leave with two real contacts.", "Pursue a role built on relationships and range, like partnerships, community, sales, recruiting or founding something."] },
+      { strength: "You keep things light, and people relax around you.", name: "Lightness that lifts", summit: "Be the person who makes hard situations easier to be in, without leaving them.", steps: ["Notice when your humor eases a tense moment, and when it dodges one.", "Show up for a friend having a hard week. Bring the lightness, skip the fixing.", "Use your ease to welcome the newest or quietest person in a group.", "Stay through a heavy situation and keep bringing the lightness with you."] } ],
     year: ["Pick one community, team or group and stay in it for a full year, through the boring stretches.", "Turn two easy friendships into close ones: regular plans, real conversations, showing up when it’s hard.", "Choose one direction for your work and give it long enough to compound, even when something newer looks exciting."],
     threats: ["The fresh start. A new city, job or group will always feel lighter than the one you’re in, mostly because nobody there knows you yet.", "Friendships built only on fun. When good times are all you share, nothing holds it together when life gets hard.", "Calling it freedom when it’s avoidance. Leaving before you can be let down feels like independence, but it costs you the people and work that only come with time."],
     plus: ["threads", "They share your wide reach but tie it into something that lasts."],
@@ -552,6 +556,10 @@ const POWERS = [
     edge: "Intensity is fuel. Pointed at one thing on purpose, it’s how hard things get done. Left to the weather, it burns in every direction. The skill isn’t feeling less. It’s choosing where it goes.",
     week: ["When a strong feeling hits, name it before acting on it: “this is frustration, not a fact.”", "Write down what you’re fired up about this week and pick one thing to pour it into."],
     drains: "People who shrug at things that matter. Being told to calm down. Long stretches where nothing makes you feel anything.",
+    amps: [
+      { strength: "When you care about something, you move fast and hard.", name: "Pointing the storm", summit: "Put your intensity behind one big goal for long enough to change something.", steps: ["Write down the one thing you care about most right now.", "Spend your next burst of energy on that one thing, not five.", "Set up a way to keep going on low days: a schedule, a partner, or a public promise.", "Finish one meaningful project powered by what you feel."] },
+      { strength: "Your feelings tell you what matters before you can explain why.", name: "Trusting your read", summit: "Use your gut as a tool: notice it, check it, and act on it when it holds up.", steps: ["When something feels off or exciting, write down the feeling and what set it off.", "Check back a week later. Was your read right?", "Speak up once when your gut picks up something the room is missing.", "Make one real decision where your read, checked against the facts, leads the way."] },
+      { strength: "People feel your conviction, and it moves them.", name: "Moving people", summit: "Rally people behind something you believe in.", steps: ["Tell someone about something you’re passionate about, without holding back.", "Share an opinion you feel strongly about, publicly.", "Get one other person to join you in something you care about.", "Lead a project, cause or event that runs on your energy."] } ],
     year: ["Build a reset routine (sleep, movement, time alone) that you keep even on good weeks, so the lows hit softer.", "Pick one project or goal that matters to you and stay with it through every mood, so your intensity builds on itself instead of scattering.", "Learn your patterns: for a few months, note your mood next to your big decisions and see what your storms actually cost."],
     threats: ["Decisions made at the peak or the bottom of a mood. Quitting, buying, sending, ending: they rarely look the same a day later.", "People and places that feed the storm: drama, chaos, anyone who needs you worked up.", "Running on intensity until you crash. Burnout often looks like passion right up until it doesn’t."],
     plus: ["void", "Their calm doesn’t flinch, and it gives you room to blow through."],
@@ -940,7 +948,7 @@ function renderResult() {
     const card = b.closest(".path");
     card.classList.toggle("open", !!state.avoid[k]);
     card.querySelector(".steps").hidden = !state.avoid[k];
-    b.textContent = state.avoid[k] ? "This is me ✓" : "This is me";
+    b.textContent = state.avoid[k] ? b.dataset.on : b.dataset.off;
     queueSend();
   });
   app.querySelectorAll("[data-rate]").forEach(b => b.onclick = () => {
@@ -969,8 +977,8 @@ function checkItem(key, text, cls) {
 function listBlock(title, items, prefix) {
   return `<div class="block"><span class="eyebrow">${title}</span><ul class="checks">${items.map((t, j) => `<li>${checkItem(prefix + j, t)}</li>`).join("")}</ul></div>`;
 }
-function ladder(p, path, k) {
-  const key = p.id + ":p" + k;
+function ladder(p, path, k, kind = "p") {
+  const key = p.id + ":" + kind + k;
   return `<ol class="ladder">${(path.steps || []).map((st, j) => `<li>${checkItem(key + ":s" + j, st)}</li>`).join("")}<li>${checkItem(key + ":goal", "Goal: " + path.summit, "goal")}</li></ol>`
     + (path.steps ? "" : `<p class="soon">Smaller steps toward this goal are coming in the next draft.</p>`);
 }
@@ -994,17 +1002,16 @@ function renderPlan() {
   const el = er[state.view.E].p, fm = fr[state.view.F].p;
   root.style.setProperty("--c", el.color); root.style.setProperty("--c2", fm.color);
   const block = (p, label) => {
-    const chosen = p.paths.map((path, k) => [path, k]).filter(([path, k]) => state.avoid[p.id + ":p" + k] && (!path.when || path.when(s)));
-    const paths = chosen.length ? chosen.map(([path, k]) => {
-      const key = p.id + ":p" + k;
+    const chosen = chosenPaths(p, s);
+    const paths = chosen.length ? chosen.map(({ path, k, kind, key }) => {
       const all = (path.steps || []).map((_, j) => key + ":s" + j).concat(key + ":goal");
       const done = all.filter(x => state.checks[x]).length;
-      return `<div class="path open"><h4>${path.pattern || path.name}</h4>
-        <p class="summit"><b>Growth path</b>${path.name} · ${done} of ${all.length} done</p>${ladder(p, path, k)}</div>`;
-    }).join("") : `<p class="hint">You haven’t picked any growth paths for ${p.name} yet. Open your result and tap “This is me” on the patterns that fit.</p>`;
+      return `<div class="path open"><h4>${path.pattern || path.strength || path.name}</h4>
+        <p class="summit"><b>${KINDS[kind].label}</b>${path.name} · ${done} of ${all.length} done</p>${ladder(p, path, k, kind)}</div>`;
+    }).join("") : `<p class="hint">You haven’t picked any paths for ${p.name} yet. Open your result and tap “I want this” or “This is me” on the ones that fit.</p>`;
     return `<section class="section" style="--pc:${p.color}">
       <div class="shead"><span class="eyebrow">${label}</span><h2>${p.name}</h2></div>
-      <div class="block"><span class="eyebrow">Your growth paths</span>${paths}</div>
+      <div class="block"><span class="eyebrow">Your paths</span>${paths}</div>
       ${p.week ? listBlock("Start this week", p.week, p.id + ":w") : ""}
       ${p.year ? listBlock("Over the next year", p.year, p.id + ":y") : ""}
     </section>`;
@@ -1054,6 +1061,10 @@ function section(p, label, sub, s) {
       ${shadows.map(sh => `<div class="shadow-line ${state.notme[sh.key] ? "off" : ""}"><p>${sh.text}</p><button class="nm" data-nm="${sh.key}">${state.notme[sh.key] ? "Not me ✓" : "Not me"}</button></div>`).join("")}
     </div>
     ${p.edge ? `<div class="block"><span class="eyebrow">Edge</span><p>${p.edge}</p></div>` : ""}
+    ${p.amps ? `<div class="block"><span class="eyebrow">Amplify your gift</span>
+      <p class="hint">Ways to lean into what you’re already good at. Tap “I want this” on any that pull at you, and you’ll get steps toward a goal.</p>
+      ${p.amps.map((path, k) => pathCard(p, path, k, "a")).join("")}
+    </div>` : ""}
     <div class="block"><span class="eyebrow">Where you could grow</span>
       <p class="hint">Patterns that often come with ${p.name}. Tap “This is me” on any that fit, and you’ll get steps that build, one at a time, toward a goal.</p>
       ${p.paths.map((path, k) => [path, k]).filter(([path]) => !path.when || path.when(s)).map(([path, k]) => pathCard(p, path, k)).join("")}
@@ -1069,14 +1080,30 @@ function section(p, label, sub, s) {
   </section>`;
 }
 
-function pathCard(p, path, k) {
-  const key = p.id + ":p" + k, open = !!state.avoid[key];
-  const steps = ladder(p, path, k);
+// kind "p" = growth path (works on the shadow), kind "a" = amplify path (builds on the gift).
+const KINDS = {
+  p: { list: "paths", label: "Growth path", off: "This is me", on: "This is me ✓" },
+  a: { list: "amps", label: "Amplify", off: "I want this", on: "I want this ✓" },
+};
+function pathCard(p, path, k, kind = "p") {
+  const K = KINDS[kind], key = p.id + ":" + kind + k, open = !!state.avoid[key];
   return `<div class="path ${open ? "open" : ""}">
-    <div class="path-top"><div><h4>${path.pattern || path.name}</h4><p class="summit"><b>Growth path</b>${path.name}</p></div>
-    <button class="avoid" data-av="${key}">${open ? "This is me ✓" : "This is me"}</button></div>
-    <div class="steps" ${open ? "" : "hidden"}>${steps}</div>
+    <div class="path-top"><div><h4>${path.pattern || path.strength || path.name}</h4><p class="summit"><b>${K.label}</b>${path.name}</p></div>
+    <button class="avoid" data-av="${key}" data-on="${K.on}" data-off="${K.off}">${open ? K.on : K.off}</button></div>
+    <div class="steps" ${open ? "" : "hidden"}>${ladder(p, path, k, kind)}</div>
   </div>`;
+}
+// Every path the person picked, as { p, path, k, kind, key }, optionally for one power only.
+function chosenPaths(onlyPower, s) {
+  const out = [];
+  for (const key of Object.keys(state.avoid).filter(x => state.avoid[x])) {
+    const m = key.match(/^(\w+):([pa])(\d+)$/);
+    if (!m || !POWER[m[1]] || (onlyPower && m[1] !== onlyPower.id)) continue;
+    const p = POWER[m[1]], path = (p[KINDS[m[2]].list] || [])[Number(m[3])];
+    if (!path || (s && path.when && !path.when(s))) continue;
+    out.push({ p, path, k: Number(m[3]), kind: m[2], key });
+  }
+  return out.sort((x, y) => (x.kind === y.kind ? x.k - y.k : x.kind === "a" ? -1 : 1));
 }
 
 function feedback(el, fm) {
@@ -1115,7 +1142,7 @@ function payload() {
     element: er[0].p.name, elementPull: er[1].p.name, elementRating: state.rate.E || "",
     form: fr[0].p.name, formPull: fr[1].p.name, formRating: state.rate.F || "",
     notMe: Object.keys(state.notme).filter(k => state.notme[k]),
-    avoids: Object.keys(state.avoid).filter(k => state.avoid[k]).map(k => { const [id, pk] = k.split(":p"); return POWER[id].name + ": " + POWER[id].paths[Number(pk)].name; }),
+    avoids: chosenPaths().map(c => c.p.name + ": " + (c.kind === "a" ? "+" : "") + c.path.name),
     scores: Object.fromEntries(Object.keys(DIMS).map(k => [k, Math.round(s[k] * 100) / 100])),
     answers: QUESTIONS.map(q => state.answers[q.id]),
   };
@@ -1133,15 +1160,13 @@ function queueSend() {
 
 function copyResults(el, fm, er, fr, s) {
   const nm = Object.keys(state.notme).filter(k => state.notme[k]);
-  const av = Object.keys(state.avoid).filter(k => state.avoid[k]).map(k => {
-    const [id, pk] = k.split(":p"); return POWER[id].paths[Number(pk)].name;
-  });
+  const av = chosenPaths().map(c => (c.kind === "a" ? "+" : "") + c.path.name);
   const txt = [
     `Element & Form result`,
     `Element: ${el.name} (pull toward ${er[1].p.name}), rated ${state.rate.E || "–"}/5`,
     `Form: ${fm.name} (pull toward ${fr[1].p.name}), rated ${state.rate.F || "–"}/5`,
     `Not me: ${nm.length ? nm.join(", ") : "none"}`,
-    `Avoids: ${av.length ? av.join(", ") : "none"}`,
+    `Chosen paths (+ = amplify): ${av.length ? av.join(", ") : "none"}`,
     `Scores: ${Object.keys(DIMS).map(k => `${k}${s[k] >= 0 ? "+" : ""}${s[k].toFixed(2)}`).join(" ")}`,
     `Answers: ${QUESTIONS.map(q => state.answers[q.id]).join(",")}`,
   ].join("\n");
