@@ -569,6 +569,8 @@ const POWER = Object.fromEntries(POWERS.map(p => [p.id, p]));
 const SIG_W = 2, OTHER_W = 0.5, FLAVOR_W = 0.25;
 // Averaged answers cluster nearer 0 than the ±2 profiles, so profiles are scaled down to the same range.
 let PROFILE_SCALE = 0.65;
+// How much overshooting a profile in its own direction counts, compared to missing it.
+let OVERSHOOT = 0.5;
 
 function scoreAnswers(answers) {
   const sum = {}, wt = {};
@@ -587,7 +589,13 @@ function scoreAnswers(answers) {
 function rank(scores, layer) {
   return POWERS.filter(p => p.layer === layer).map(p => {
     let d = 0;
-    for (const k of LAYER_DIMS[layer]) d += (p.sig.includes(k) ? SIG_W : OTHER_W) * (scores[k] - PROFILE_SCALE * p.v[k]) ** 2;
+    for (const k of LAYER_DIMS[layer]) {
+      const target = PROFILE_SCALE * p.v[k];
+      let diff = scores[k] - target;
+      // Going further than the profile in its own direction isn't a mismatch ("more Ice than Ice").
+      if (target !== 0 && Math.sign(diff) === Math.sign(target)) diff *= OVERSHOOT;
+      d += (p.sig.includes(k) ? SIG_W : OTHER_W) * diff ** 2;
+    }
     return { p, d };
   }).sort((a, b) => a.d - b.d);
 }
