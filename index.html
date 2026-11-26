@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1120">
+<meta property="og:title" content="What do you bend?">
+<meta property="og:description" content="Find your Element and Form: two powers, what they cost you, and where you would grow.">
+</head>
+<body>
+<title>Element &amp; Form</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one narrow column, one card per screen; the result takes on the colors of your two powers. Single deliberate night theme. */
+:root {
+  --bg: #0f1120;
+  --surface: #171a2c;
+  --raised: #1f2338;
+  --line: #2c3150;
+  --fg: #ece9f5;
+  --muted: #9b99b4;
+  --accent: #c4b5ff;
+  --c: var(--accent);
+  --display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --body: "Inter", -apple-system, "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { background: var(--bg); color: var(--fg); }
+body {
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0;
+  min-height: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(60vmax 50vmax at 85% -10%, color-mix(in srgb, var(--c) 18%, transparent), transparent 70%),
+    radial-gradient(50vmax 40vmax at -10% 110%, color-mix(in srgb, var(--c2, var(--c)) 14%, transparent), transparent 70%);
+  transition: background 1s ease;
+}
+.wrap { max-width: 560px; margin: 0 auto; padding-block: 28px 64px; display: flex; flex-direction: column; gap: 24px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, summary:focus-visible { outline: 2px solid var(--c); outline-offset: 3px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; margin: 0; text-wrap: balance; line-height: 1.05; }
+h1 { font-size: clamp(48px, 13vw, 76px); }
+h2 { font-size: clamp(30px, 8vw, 40px); }
+h3 { font-size: 24px; }
+p { margin: 0; }
+.lede { font-size: 18px; color: var(--fg); max-width: 34ch; }
+.muted { color: var(--muted); }
+
+.btn {
+  border: 0; border-radius: 999px; padding: 15px 26px;
+  background: var(--fg); color: var(--bg); font-weight: 600; font-size: 16px;
+}
+.btn.ghost { background: transparent; color: var(--fg); border: 1px solid var(--line); }
+.btn-row { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* Intro */
+.layers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.layer { border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.layer b { font-family: var(--display); font-weight: 400; font-size: 26px; }
+.layer span { color: var(--muted); font-size: 14px; }
+.orbit { font-family: var(--mono); font-size: 12px; color: var(--muted); line-height: 2; letter-spacing: 0.04em; }
+
+/* Quiz */
+.top { display: flex; align-items: center; gap: 14px; }
+.back { background: none; border: 1px solid var(--line); border-radius: 999px; width: 40px; height: 40px; flex: none; font-size: 18px; }
+.back:disabled { opacity: 0.3; cursor: default; }
+.bar { flex: 1; height: 3px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--c); transition: width 0.35s ease; }
+.count { font-family: var(--mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.prompt { font-family: var(--display); font-size: clamp(28px, 7.4vw, 36px); line-height: 1.15; text-wrap: balance; }
+.tag { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--c); }
+.opts { display: flex; flex-direction: column; gap: 10px; }
+.opt {
+  text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+  padding: 16px 18px; font-size: 16.5px; line-height: 1.4; transition: border-color 0.15s, background 0.15s;
+}
+.opt:hover { border-color: color-mix(in srgb, var(--c) 50%, var(--line)); }
+.opt.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 16%, var(--surface)); }
+.scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.scale .opt { text-align: center; padding: 18px 0; font-family: var(--mono); font-size: 15px; }
+.scale-ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+.hint { font-size: 13px; color: var(--muted); }
+
+/* Result */
+.reveal { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pcard {
+  position: relative; overflow: hidden; border-radius: 18px; padding: 18px 16px 20px;
+  background: var(--surface); border: 1px solid color-mix(in srgb, var(--pc) 40%, var(--line));
+  display: flex; flex-direction: column; gap: 6px; min-width: 0;
+}
+.pcard::before {
+  content: ""; position: absolute; inset: -40% -40% auto auto; width: 160%; height: 120%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--pc) 35%, transparent), transparent);
+  pointer-events: none;
+}
+.pcard > * { position: relative; }
+.pcard .name { font-family: var(--display); font-size: clamp(34px, 10vw, 46px); line-height: 1; color: var(--pc); overflow-wrap: anywhere; }
+.pcard .tl { font-size: 14px; line-height: 1.4; }
+.pcard .pull { font-size: 12px; color: var(--muted); }
+.jump { display: flex; gap: 8px; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; padding-block: 10px; background: var(--bg); }
+.jump a { flex: 1; text-align: center; text-decoration: none; color: var(--fg); border: 1px solid var(--line); border-radius: 999px; padding: 8px; font-size: 14px; }
+
+.section { display: flex; flex-direction: column; gap: 22px; padding-top: 8px; scroll-margin-top: 64px; }
+.shead { display: flex; flex-direction: column; gap: 6px; border-top: 2px solid var(--pc); padding-top: 16px; }
+.shead h2 { color: var(--pc); }
+.block { display: flex; flex-direction: column; gap: 10px; }
+.block > .eyebrow { color: var(--pc); }
+.block p { max-width: 62ch; }
+.shadow-line { display: flex; gap: 12px; align-items: flex-start; }
+.shadow-line p { flex: 1; min-width: 0; }
+.shadow-line.off p { text-decoration: line-through; color: var(--muted); }
+.nm { flex: none; background: none; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; font-size: 12px; color: var(--muted); }
+.shadow-line.off .nm { border-color: var(--pc); color: var(--fg); }
+
+.path { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.path.open { border-color: color-mix(in srgb, var(--pc) 60%, var(--line)); }
+.path-top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
+.path-top div { min-width: 0; }
+.path h4 { margin: 0; font-size: 17px; font-weight: 600; }
+.summit { font-size: 14px; color: var(--muted); }
+.summit b { color: var(--pc); font-weight: 500; font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; margin-right: 6px; }
+.avoid { flex: none; background: none; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 13px; white-space: nowrap; }
+.path.open .avoid { background: var(--pc); color: var(--bg); border-color: var(--pc); }
+.ladder { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; }
+.ladder li { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 8px 0; border-top: 1px dashed var(--line); font-size: 15px; }
+.ladder li span { font-family: var(--mono); font-size: 12px; color: var(--pc); padding-top: 3px; }
+.ladder li.top-rung { font-weight: 600; }
+.soon { font-size: 14px; color: var(--muted); font-style: italic; }
+
+.duo { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.rel { border-left: 2px solid var(--line); padding-left: 14px; display: flex; flex-direction: column; gap: 4px; }
+.rel b { font-family: var(--display); font-weight: 400; font-size: 24px; }
+.rel.plus { border-color: var(--pc); }
+
+ul.plain { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+
+.feedback { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+.rate { display: flex; flex-direction: column; gap: 8px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { min-width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--raised); font-family: var(--mono); }
+.chip.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.copied { font-size: 13px; color: var(--muted); min-height: 1em; }
+.nick { width: 100%; background: var(--raised); color: var(--fg); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font: inherit; font-size: 16px; }
+.nick:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+textarea.fallback { width: 100%; min-height: 140px; background: var(--raised); color: var(--fg); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-family: var(--mono); font-size: 12px; }
+
+details { border-top: 1px solid var(--line); padding-top: 14px; }
+summary { cursor: pointer; color: var(--muted); font-size: 14px; }
+.dims { display: flex; flex-direction: column; gap: 14px; margin-top: 16px; }
+.dim { display: flex; flex-direction: column; gap: 6px; }
+.dim-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+.dim-labels b { color: var(--fg); font-weight: 500; }
+.track { position: relative; height: 8px; background: var(--raised); border-radius: 8px; }
+.track::before { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--line); }
+.track i { position: absolute; top: 0; bottom: 0; border-radius: 8px; background: var(--dc); }
+.fade { animation: fade 0.35s ease both; }
+@keyframes fade { from { opacity: 0.001; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .fade { animation: none; } body::after, .bar i { transition: none; } }
+@media (max-width: 380px) { .reveal { grid-template-columns: 1fr; } }
+</style>
+
+<div class="wrap" id="app"></div>
+
+<script id="engine">
+// ---------- Dimensions ----------
+const DIMS = {
+  R: { name: "Reach", neg: "Inward", pos: "Outward", layer: "E" },
+  P: { name: "Presence", neg: "Unseen", pos: "Seen", layer: "E" },
+  B: { name: "Bond", neg: "Wide", pos: "Deep", layer: "E" },
+  C: { name: "Compass", neg: "Head", pos: "Heart", layer: "E" },
+  T: { name: "Tempo", neg: "Deliberate", pos: "Sudden", layer: "F" },
+  G: { name: "Grip", neg: "Flow", pos: "Shape", layer: "F" },
+  H: { name: "Horizon", neg: "Keep", pos: "Change", layer: "F" },
+  I: { name: "Intensity", neg: "Still", pos: "Vivid", layer: "F" },
+};
+const LAYER_DIMS = { E: ["R", "P", "B", "C"], F: ["T", "G", "H", "I"] };
+
+// ---------- Questions ----------
+const QUESTIONS = [
+  { id: "q1", prompt: "You get a last-minute invite tonight with people you only half know. What usually happens?", options: [
+    ["I’m already putting shoes on", { T: 2, R: 1 }],
+    ["I go if one person I like is going", { T: 0.5 }],
+    ["I think about it until it’s too late", { T: -2 }],
+    ["I say no and feel completely fine about it", { R: -2 }] ] },
+  { id: "q2", prompt: "A friend asks for honest feedback on something they clearly love, and it’s not good. You…", options: [
+    ["Tell them straight. That’s what they asked for", { C: -2 }],
+    ["Lead with what works, then the real problems", { C: -0.5 }],
+    ["Ask what kind of feedback they actually want first", { C: 1 }],
+    ["Mostly encourage. They’ll figure out the rest", { C: 2 }] ] },
+  { id: "q3", prompt: "Your weekend plan falls apart Friday night.", options: [
+    ["Honestly? Relief. Now anything can happen", { G: -2, H: 1 }],
+    ["Annoying, but I’ll have a new plan in ten minutes", { G: -1, T: 0.5 }],
+    ["It throws me off more than I’d admit", { I: 2, G: 1 }],
+    ["I already had a backup", { G: 2 }] ] },
+  { id: "q4", prompt: "Think about who you’d actually call at 2am in a real emergency. How many people is that?", options: [
+    ["One or two, and I know exactly who", { B: 2 }],
+    ["Three to five", { B: 1 }],
+    ["Honestly, a lot of people would pick up", { B: -1.5 }],
+    ["I’d probably handle it myself", { R: -1, B: 0.5 }] ] },
+  { id: "q5", prompt: "In a group project, you usually end up as…", options: [
+    ["The one presenting it", { P: 2 }],
+    ["The one keeping everyone organized", { P: -1, G: 1 }],
+    ["The one quietly doing the core work", { P: -2 }],
+    ["Whatever’s needed. It changes every time", { P: 0, G: -1 }] ] },
+  { id: "q6", prompt: "Your favorite restaurant changes its entire menu.", options: [
+    ["Exciting. I’m trying the weirdest thing on it", { H: 2 }],
+    ["A little sad, but I’ll give it a shot", { H: 0 }],
+    ["I’ll find somewhere that still makes my old order", { H: -1.5 }],
+    ["I’ve ordered the same thing for years. This is a crisis", { H: -2, I: 0.5 }] ] },
+  { id: "q7", kind: "scale", dim: "I", prompt: "When something goes wrong in the morning, it colors my whole day.", ends: ["Never", "Always"] },
+  { id: "q8", prompt: "After a long week, your ideal Friday night is…", options: [
+    ["Out with a big group", { R: 2 }],
+    ["Dinner with one or two close friends", { R: 0, B: 1 }],
+    ["Home alone with something I love", { R: -2 }],
+    ["Depends entirely on who’s around", { R: 0.5, B: -1 }] ] },
+  { id: "q9", prompt: "A friend is upset about something you think is kind of their own fault.", options: [
+    ["I tell them, gently but clearly", { C: -2 }],
+    ["I help fix the practical problem", { C: -1 }],
+    ["I listen now and maybe bring it up later", { C: 0 }],
+    ["I just support them. They don’t need a lecture", { C: 2 }] ] },
+  { id: "f1", flavor: true, prompt: "Pick a place to stand.", options: [
+    ["A mountaintop at dawn", { G: 1, I: -1 }],
+    ["A city rooftop at night", { R: 1, H: 1 }],
+    ["A shoreline as a storm rolls in", { I: 2, T: 1 }],
+    ["A forest just after rain", { R: -1, C: 1 }] ] },
+  { id: "q10", prompt: "Think of the last big decision you made: a move, a job, a big purchase. How long did it take?", options: [
+    ["I knew right away and just did it", { T: 2 }],
+    ["A few days", { T: 0.5 }],
+    ["Weeks: lists, research, asking around", { T: -1.5 }],
+    ["Honestly, I’m still deciding", { T: -2, I: 0.5 }] ] },
+  { id: "q11", prompt: "You have a great idea while a group is talking.", options: [
+    ["I say it right away, even if I talk over someone", { P: 2, T: 0.5 }],
+    ["I say it when there’s a gap", { P: 0.5 }],
+    ["I tell one person afterward and let them bring it up", { P: -1.5 }],
+    ["I keep it to myself unless someone asks", { P: -2 }] ] },
+  { id: "q12", prompt: "A close friend moves across the country.", options: [
+    ["We’ll stay close. I’ll make sure of it", { B: 2, G: 1 }],
+    ["I’d miss them, and it would hit me for a long time", { B: 2, I: 1 }],
+    ["I’ll miss them, but life brings new people", { B: -0.5 }],
+    ["We’ll probably drift, and that’s okay", { B: -1.5, H: 0.5 }] ] },
+  { id: "q13", prompt: "How do you pack for a trip?", options: [
+    ["A list, days in advance", { G: 2 }],
+    ["A rough idea, packed the night before", { G: 0.5 }],
+    ["I throw things in a bag an hour before", { G: -1.5, T: 0.5 }],
+    ["I forget something every time and just buy it there", { G: -2 }] ] },
+  { id: "q14", prompt: "How often does your room or space actually change?", options: [
+    ["Constantly. I rearrange all the time", { H: 2 }],
+    ["Every year or so", { H: 0.5 }],
+    ["Only when something breaks", { H: -1 }],
+    ["It’s been the same for years, and it’s perfect", { H: -2 }] ] },
+  { id: "q15", prompt: "Someone texts you: “hey, can we talk later?”", options: [
+    ["My stomach drops immediately", { I: 2 }],
+    ["A little nervous, mostly curious", { I: 0.5 }],
+    ["Okay, what’s up?", { I: -1.5 }],
+    ["I assume it’s nothing and go back to what I was doing", { I: -2 }] ] },
+  { id: "q16", kind: "scale", dim: "R", prompt: "Being around people gives me energy rather than draining it.", ends: ["Not me", "Very me"] },
+  { id: "q17", prompt: "You’re choosing between two job offers. What actually decides it?", options: [
+    ["The numbers", { C: -2 }],
+    ["Whichever one I’d grow the most at", { C: -0.5, H: 1 }],
+    ["The people I’d be working with", { C: 1.5 }],
+    ["Whichever one feels right", { C: 2, T: 0.5 }] ] },
+  { id: "q18", kind: "scale", dim: "G", prompt: "I feel uneasy when I don’t know what the plan is.", ends: ["Not me", "Very me"] },
+  { id: "f2", flavor: true, prompt: "It’s 3am and you’re awake. What do you hear?", options: [
+    ["Rain on the window", { I: -1, C: 1 }],
+    ["A city that never quite sleeps", { R: 1, T: 1 }],
+    ["Total silence", { R: -2, I: -1 }],
+    ["My own thoughts, loud", { I: 2, R: -1 }] ] },
+  { id: "q19", prompt: "At a party where you know a few people, you spend most of the night…", options: [
+    ["With the one or two people I came with", { B: 1.5, R: -0.5 }],
+    ["In one long conversation with someone new", { B: 1, R: 0.5 }],
+    ["Introducing people to each other", { B: -1, C: 0.5, P: -0.5 }],
+    ["Floating, a few minutes with everyone", { B: -2, R: 1 }] ] },
+  { id: "q20", prompt: "You see something you love in a store, but it costs more than you planned.", options: [
+    ["I buy it", { T: 2 }],
+    ["Depends completely on my mood that day", { T: 0.5, I: 1 }],
+    ["I take a photo and come back if I’m still thinking about it", { T: -1 }],
+    ["I look for a cheaper version first", { T: -2, G: 0.5 }] ] },
+  { id: "q21", prompt: "Someone takes credit for your work in front of others.", options: [
+    ["I call it out right there", { P: 2 }],
+    ["I bring it up with them privately", { P: 0, C: -0.5 }],
+    ["I make sure my name is on it next time", { P: -1, G: 1 }],
+    ["I let it go. The people who matter know", { P: -2 }] ] },
+  { id: "q22", prompt: "There’s a new app or trend everyone’s talking about.", options: [
+    ["I’ve already tried it", { H: 2 }],
+    ["I’ll try it once it’s proven", { H: 0 }],
+    ["I’m skeptical. What I use works fine", { H: -1.5 }],
+    ["I’ll be the last person to get it, and proud of it", { H: -2 }] ] },
+  { id: "q23", prompt: "Think about your best and worst days in the past month. How far apart were they emotionally?", options: [
+    ["Different planets", { I: 2 }],
+    ["Noticeably different", { I: 0.5 }],
+    ["Pretty similar", { I: -1 }],
+    ["I’m basically the same every day", { I: -2 }] ] },
+  { id: "q24", prompt: "Your desk or workspace right now is…", options: [
+    ["A system. Everything has a place", { G: 2 }],
+    ["Organized chaos. I know where things are", { G: -0.5 }],
+    ["Depends on the week", { G: -1 }],
+    ["Honestly, a mess, and it doesn’t bother me", { G: -2 }] ] },
+  { id: "q25", kind: "scale", dim: "C", prompt: "When someone near me is upset, it’s hard to focus on anything else.", ends: ["Not me", "Very me"] },
+  { id: "q26", prompt: "You’re traveling alone and have a free evening in a city you’ve never been to.", options: [
+    ["Find an event or a bar and meet people", { R: 2 }],
+    ["Message anyone I know who lives there", { R: 1, B: -0.5 }],
+    ["Wander and explore on my own", { R: -1, H: 1 }],
+    ["A good dinner alone with a book", { R: -2 }] ] },
+];
+
+// ---------- Powers ----------
+// v: profile on the layer's dims. sig: defining dims (weighted heavier). full: has a long-form page.
+const POWERS = [
+  // ===== Elements =====
+  { id: "gravity", layer: "E", name: "Gravity", color: "#a594ff", v: { R: 0, P: -1.5, B: 2, C: 0 }, sig: ["B", "P"],
+    tagline: "You don’t chase. Things fall toward you.",
+    gift: "People settle near you. You’re the friend others tell things they haven’t told anyone, often without knowing why they picked you. You don’t have to be the loudest in a room to be its center. You’re steady, you remember, and you take people seriously. Over years that adds up to a few relationships most people never get.",
+    shadow: "Because people come to you, you’ve learned to wait for them. When a friendship goes quiet you read it as their choice, and you let it fade rather than reach out and risk getting nothing back. It looks like patience. Often it’s protection.",
+    variants: [
+      { when: s => s.I > 0.6, text: "You carry other people’s weight easily and your own badly. You’re everyone’s safe place and rarely let anyone be yours." },
+      { when: s => s.B > 1.1 && s.H < -0.3, text: "Loss lands harder on you than on most people. Endings of friendships, places, whole eras of your life stay with you long after everyone else has moved on." },
+      { when: s => s.G > 0.6, text: "Once someone is in your orbit, you can hold on tighter than they want, and you may notice too late that they needed room." } ],
+    edge: "Your pull works whether or not you use it, but it’s far stronger on purpose. Many of the relationships you want already exist, just dormant. Your opening is to wake them up, and to add a few new ones by choice instead of by chance.",
+    week: ["Reach out to someone you’ve let drift and suggest an actual plan, not “we should catch up sometime.”", "Next time you catch yourself waiting for someone to text first, ask whether you’re being patient or protecting yourself."],
+    drains: "Rooms where everyone is performing. Friendships where you’re the only one holding the thread. Being someone’s convenience instead of their person.",
+    plus: ["flame", "They make the first move without thinking and drag you into plans you’d never have started. You give their warmth a place to land and something to come back to."],
+    minus: ["wind", "They keep things light, wide and moving. You invest, they drift, and you end up reading their freedom as a verdict on you. It usually isn’t one."],
+    paths: [
+      { name: "Social courage", summit: "Approach someone you’re drawn to and ask them out.", steps: ["Start a short chat with someone you’d normally just nod at: a barista, a neighbor, a coworker.", "Ask a stranger a genuine question, like a recommendation or their opinion.", "Start a conversation with someone new at an event, with no exit plan.", "Approach someone you’re drawn to, just to talk, no agenda."] },
+      { name: "Being visible", summit: "Put your real self somewhere public: a post, a talk, a project with your name on it." },
+      { name: "Letting someone in", summit: "Let someone see you struggling while it’s happening, not after." } ] },
+
+  { id: "sound", layer: "E", name: "Sound", color: "#6fd6cb", v: { R: -1, P: -1, B: 0, C: 2 }, sig: ["C", "R"],
+    tagline: "You hear the room before anyone speaks.",
+    gift: "You pick up on what people feel before they say it: the shift in someone’s voice, the tension that hasn’t surfaced yet. You know how to make people feel understood, and you often fix things just by noticing them early.",
+    shadow: "You take in everyone’s frequency, including the bad ones. A tense room, a moody friend, a cold reply all get into you, and you can spend a whole day carrying a feeling that was never yours to begin with.",
+    variants: [
+      { when: s => s.G < -0.8, text: "You adjust yourself to keep the peace so smoothly that people don’t know what you actually want. Sometimes you don’t either." },
+      { when: s => s.P < -0.6, text: "You notice everyone’s needs and voice almost none of your own. People assume you’re fine because you’re the one who checks on them." },
+      { when: s => s.T < -0.5, text: "You let conflict sit long past the point where it would have been easy to fix." } ],
+    edge: "Reading emotions is a real skill, and most people don’t have it. Aimed on purpose, at teaching, care, art, mediation or leadership, it’s a genuine advantage. Left switched on all the time, it’s just noise.",
+    week: ["When a mood hits you, ask “is this mine?” Just naming where it came from turns down the volume.", "Say one preference out loud that you’d normally swallow, like where to eat or what to watch."],
+    drains: "Tense silences nobody addresses. Loud, chaotic places with no way out. People who say “I’m fine” in a voice that clearly isn’t.",
+    plus: ["stone", "They’re steady and hard to shake, and their calm gives you somewhere to rest. Their bluntness also gives you permission to be direct."],
+    minus: ["flame", "They fill every room they walk into. Around them you spend all your energy tuning to their frequency and have none left for your own."],
+    paths: [
+      { name: "Saying what you want", summit: "Ask for something big you’ve been hinting at for months.", steps: ["Name a small preference out loud: food, a movie, a time.", "Disagree once in a low-stakes conversation.", "Ask a friend for a favor without over-explaining.", "Tell someone close exactly what you need from them."] },
+      { name: "Healthy conflict", summit: "Have the conversation you’ve been avoiding." },
+      { name: "Turning perception into work", summit: "Make something with what you notice and let people see it." } ] },
+
+  { id: "flame", layer: "E", name: "Flame", color: "#ff8f61", v: { R: 2, P: 1.5, B: 0, C: 1 }, sig: ["R", "P"],
+    tagline: "You walk in and the room gets warmer.",
+    gift: "You start things socially: the invite, the toast, the first hello. People feel more alive around you, and plans happen because you were there.",
+    shadow: "You need fuel. When attention or energy runs low you burn through people, or burn out.",
+    plus: ["gravity", "A steady center to come back to. They give your warmth somewhere to land."],
+    minus: ["night", "Their watching feels like judgment, so you push harder for a reaction and they pull further back."],
+    paths: [
+      { name: "Depth over spark", summit: "Stay with one person or project through the quiet, boring part.", steps: ["Ask one follow-up question instead of telling your own story.", "Spend an evening with one friend, no group.", "Keep a plan with someone after the excitement has faded.", "Check in on someone who’s gone quiet, with no event attached."] },
+      { name: "Being alone well", summit: "Take a full day or a solo trip alone, and enjoy it." },
+      { name: "Listening without performing", summit: "Go a whole night out mostly asking, not telling." } ] },
+
+  { id: "wind", layer: "E", name: "Wind", color: "#a9dcf2", v: { R: 1.5, P: 0, B: -2, C: -1 }, sig: ["B", "R"],
+    tagline: "You belong everywhere and are held by nothing.",
+    gift: "Easygoing, free, at home in any group. You keep things light when they need to be, and nobody has to work hard to be around you.",
+    shadow: "Lots of people know you; few know you. You tend to leave before things get heavy.",
+    plus: ["threads", "They share your wide reach but tie it into something that lasts."],
+    minus: ["blood", "Their loyalty can feel like a cage."],
+    paths: [
+      { name: "Staying", summit: "Let one friendship get deep enough that losing it would hurt.", steps: ["Say yes to a second hangout with someone new.", "Share something real, not just a funny story.", "Show up when a friend is going through something heavy.", "Make a standing plan with one person and keep it for months."] },
+      { name: "Being known", summit: "Tell someone the thing about you most people never find out." },
+      { name: "Committing", summit: "Commit to a place, group or person for longer than feels comfortable." } ] },
+
+  { id: "light", layer: "E", name: "Light", color: "#ffe28e", v: { R: 0.5, P: 2, B: 0, C: -1.5 }, sig: ["P", "C"],
+    tagline: "You say the thing everyone was thinking.",
+    gift: "Honest and clear. You bring hidden things into the open, and people trust you because you don’t spin.",
+    shadow: "Truth without timing. You can show people things they weren’t ready to see, and call it honesty.",
+    plus: ["night", "They notice what you’d say, and you say what they noticed."],
+    minus: ["threads", "Their smoothing-over looks like dishonesty to you."],
+    paths: [
+      { name: "Delivery", summit: "Give hard feedback that lands and leaves the relationship stronger.", steps: ["Before your next honest opinion, ask “do you want my take?”", "Lead with one thing that works before the problem.", "In one disagreement, ask a question instead of making your point.", "Give someone hard feedback, then ask how it landed."] },
+      { name: "Asking before telling", summit: "Let someone reach their own conclusion when you can already see it." },
+      { name: "Being wrong in public", summit: "Admit a mistake openly, with no defense attached." } ] },
+
+  { id: "night", layer: "E", name: "Night", color: "#8590d6", v: { R: -2, P: -1.5, B: 0.5, C: -1 }, sig: ["R", "P"],
+    tagline: "You see everything and show very little.",
+    gift: "Observant and strategic, a protector who works from the edges. Nothing gets past you, and the people you guard rarely know how much you did.",
+    shadow: "You watch instead of join, and trust so slowly that people give up waiting.",
+    plus: ["light", "They say out loud what you’ve already seen."],
+    minus: ["flame", "They push for a reaction you’re not ready to give."],
+    paths: [
+      { name: "Joining before you’re sure", summit: "Join a group where you know no one, and take part from day one.", steps: ["Say one thing in a group chat you’d normally just read.", "Share an opinion before you’ve heard everyone else’s.", "Accept an invite before you know who’ll be there.", "Join something new and speak up in the first session."] },
+      { name: "Showing your hand", summit: "Tell someone what you actually want, plainly." },
+      { name: "Letting people help", summit: "Ask for help on something that matters, before you’re desperate." } ] },
+
+  { id: "blood", layer: "E", name: "Blood", color: "#e65a70", v: { R: 0, P: 1, B: 2, C: 1.5 }, sig: ["B", "C"],
+    tagline: "Your people are your people. Full stop.",
+    gift: "Fierce, protective loyalty. You’d go to war for the ones you love, and they know it.",
+    shadow: "“With me or against me.” You can be possessive, slow to forgive, and quick to draw lines between your people and everyone else.",
+    plus: ["stone", "Equally loyal, and their cool head checks your heat."],
+    minus: ["wind", "Their lightness reads as not caring."],
+    paths: [
+      { name: "Letting people go", summit: "Let a relationship that’s run its course end without it becoming a war.", steps: ["Notice who you keep close out of loyalty rather than joy.", "Let one small slight go without mentioning it.", "Accept that a friend has other close friends.", "Release a relationship that’s been one-sided for a long time."] },
+      { name: "Forgiving", summit: "Forgive someone who doesn’t deserve it, for your own sake." },
+      { name: "Widening the circle", summit: "Bring someone new into your inner circle." } ] },
+
+  { id: "threads", layer: "E", name: "Threads", color: "#eba9dc", v: { R: 1, P: -1.5, B: -1.5, C: 1 }, sig: ["B", "P"],
+    tagline: "You’re how everyone met.",
+    gift: "The connector. You introduce people, remember who’d get along, and quietly weave groups together.",
+    shadow: "You hold everyone’s threads and hide your own. People-pleasing can stand in for actually being known.",
+    plus: ["gravity", "Their depth gives your web an anchor."],
+    minus: ["light", "Their bluntness tears the threads you worked hard to tie."],
+    paths: [
+      { name: "Being the one who’s helped", summit: "Let your people show up for you when things are hard.", steps: ["Accept a compliment without deflecting.", "Let someone else plan the hangout.", "Tell a friend about something you’re struggling with.", "Ask for real help, and don’t rush to repay it."] },
+      { name: "Saying no", summit: "Turn down something people expect from you, without a long excuse." },
+      { name: "Letting a thread snap", summit: "Stop maintaining a connection that only drains you." } ] },
+
+  { id: "stone", layer: "E", name: "Stone", color: "#bfae95", v: { R: -0.5, P: 1, B: 1, C: -2 }, sig: ["C", "B"],
+    tagline: "When everything shakes, people lean on you.",
+    gift: "Dependable, blunt and present. You show up, every time, and people build on you because you hold.",
+    shadow: "You can be immovable in conversations too. Feelings, yours included, get treated as weather to wait out.",
+    plus: ["blood", "Their warmth gets past your walls."],
+    minus: ["wind", "You show up. They might not."],
+    paths: [
+      { name: "Softness", summit: "Tell someone how you feel about them, in plain words.", steps: ["Name one feeling out loud this week, even a small one.", "Ask someone how they’re really doing, and wait for the real answer.", "Tell a friend what they mean to you.", "Share something that hurt you while it still hurts."] },
+      { name: "Bending without breaking", summit: "Change your mind publicly when someone makes a good point." },
+      { name: "Asking for support", summit: "Lean on someone during a hard stretch." } ] },
+
+  // ===== Forms =====
+  { id: "crystal", layer: "F", name: "Crystal", color: "#a6e6ff", v: { T: -2, G: 2, H: -0.5, I: 0.5 }, sig: ["G", "T"],
+    tagline: "Pressure turns you into something clear.",
+    gift: "You take chaos and give it structure. Under pressure, when other people scatter, you get sharper. You see how something should be, you have the patience to get it there, and the things you finish tend to last.",
+    shadow: "Your standard is high enough that “done” rarely feels done. You’d rather not start than start badly, so some of your best ideas stay in your head, where nobody can judge them.",
+    variants: [
+      { when: s => s.I > 0.6, text: "You turn mistakes over for days. A small slip in front of other people can sting far more than it should, and far more than anyone else noticed." },
+      { when: s => s.C < -0.9, text: "You can treat people’s feelings as noise in the data. You’re usually right on the facts and lose people on the delivery." },
+      { when: s => s.G > 1.1 && s.H < -0.3, text: "When plans change, you don’t bend. You crack, at least inside. Surprises cost you more energy than you let on." } ],
+    edge: "The world is short on people who finish things well. Lower the bar for starting, not for finishing, and your output multiplies.",
+    week: ["Show something before it feels ready, a draft or a half-built thing, to someone you trust.", "Do one thing purely for fun, something where being good at it doesn’t matter."],
+    drains: "Vague instructions. Sloppy work you have to put your name on. People who change the plan at the last minute and call it being spontaneous.",
+    plus: ["tide", "They share your patience but not your rigidity. They move with things and still arrive, which is living proof that a draft can be rough and the result can still be good."],
+    minus: ["lightning", "Their speed looks like carelessness to you, and your caution looks like fear to them. You can learn a lot from each other, but working on the same project will test you both."],
+    paths: [
+      { name: "Shipping imperfect work", summit: "Build a public body of work: imperfect and visible.", steps: ["Show a rough draft to one person you trust.", "Set a “good enough” line before you start, and stop there.", "Post or share something small you made.", "Finish a project with a deadline you can’t move."] },
+      { name: "Play with no goal", summit: "Take up something you’ll never be good at, just for fun." },
+      { name: "Bending when plans change", summit: "Say yes to a plan you didn’t make and can’t control." } ] },
+
+  { id: "lightning", layer: "F", name: "Lightning", color: "#f4ef6e", v: { T: 2, G: -0.5, H: 1.5, I: 1 }, sig: ["T", "H"],
+    tagline: "You move first and figure it out on the way down.",
+    gift: "You turn ideas into motion. While others are still deciding, you’ve already started, and your energy gets everyone else moving too. You’re at your best in moments that need someone to act now, and those come up more often than people think.",
+    shadow: "You start more than you finish. The rush is in the spark. The middle of things, the slow and unglamorous part, bores you, and you leave behind half-built projects and plans that were exciting for a week.",
+    variants: [
+      { when: s => s.I > 0.6, text: "Your reactions arrive before your judgment does. Something said in a flash can take much longer to undo." },
+      { when: s => s.B < -0.4, text: "Lots of people know you. Fewer know what’s going on underneath. Staying in motion can be a way to avoid slowing down and being seen." },
+      { when: s => s.P > 0.9, text: "Quiet feels like losing. You may fill silences, and decisions, that didn’t need filling." } ],
+    edge: "Your speed is rare and valuable, but it only builds into something when things get finished. Pair your spark with a system, or a partner, that carries the middle.",
+    week: ["Pick one unfinished thing and get it to done, even if it’s a smaller version than you planned.", "Next time you feel a strong urge to react, wait an hour before acting on it. Notice what changes."],
+    drains: "Endless discussion about whether to start. Being told to wait with no reason given. Routine with no end date.",
+    plus: ["crystal", "They give your sparks a structure to land in. They finish what you start, and you get them out of their head."],
+    minus: ["time", "“Let’s wait and see” sounds like never to you. Their patience reads as stalling, and your urgency reads to them as recklessness."],
+    paths: [
+      { name: "Finishing", summit: "Finish one long project you’d normally abandon in the middle.", steps: ["Finish one small thing you left half-done.", "Before starting something new, finish or deliberately drop one thing.", "Find a partner who loves the middle part, and give them real credit.", "Commit to something that takes months and track it where others can see."] },
+      { name: "The pause before reacting", summit: "Hold a strong reaction for a day, then decide calmly what to do." },
+      { name: "Learning to be bored", summit: "Learn a slow skill where progress stays invisible for weeks." } ] },
+
+  { id: "tide", layer: "F", name: "Tide", color: "#62afe8", v: { T: -1.5, G: -1.5, H: 0, I: -0.5 }, sig: ["G", "T"],
+    tagline: "Patient, steady, and impossible to stop.",
+    gift: "You adapt without losing direction, and you get there in the end. Change doesn’t rattle you.",
+    shadow: "You go with the current so easily that you can forget to choose where you’re going.",
+    plus: ["iron", "They give your flow a direction."],
+    minus: ["storm", "Their waves keep crashing into your calm."],
+    paths: [
+      { name: "Setting a direction", summit: "Choose a big goal and say it out loud to someone.", steps: ["Pick where to eat next time instead of saying “I’m easy.”", "Set one goal for this month and write it down.", "Say “no, let’s do it this way” once.", "Make a plan for the year and share it with someone."] },
+      { name: "Saying “no, this way”", summit: "Push back on someone with more power than you." },
+      { name: "Speeding up on purpose", summit: "Make a big decision in a day instead of a month." } ] },
+
+  { id: "storm", layer: "F", name: "Storm", color: "#93a9d6", v: { T: 1, G: 0, H: 1, I: 2 }, sig: ["I", "T"],
+    tagline: "You feel everything at full volume, and it moves you.",
+    gift: "Passion and conviction. When you care, things happen, and people can feel it.",
+    shadow: "Your weather becomes everyone’s weather. Highs and lows can steer your choices.",
+    plus: ["void", "Their calm doesn’t flinch, and it gives you room to blow through."],
+    minus: ["crystal", "Their rigid plans shatter in your weather, and they blame you for it."],
+    paths: [
+      { name: "Riding the wave", summit: "Make every big decision on a calm day, not a stormy one.", steps: ["Name the feeling when it hits: “this is anger, not a fact.”", "Wait an hour before sending a heated message.", "Look back at your mood the last three times you made a rash call.", "Make it a rule: no big decisions in the middle of a storm."] },
+      { name: "Recovery habits", summit: "Have a reset routine you use before you need it." },
+      { name: "Channeling intensity", summit: "Pour a big feeling into something you make, and finish it." } ] },
+
+  { id: "ice", layer: "F", name: "Ice", color: "#d6f2ff", v: { T: -1, G: 1, H: -0.5, I: -2 }, sig: ["I", "G"],
+    tagline: "Calm when it counts, controlled when it matters.",
+    gift: "Composure. Under pressure you get cooler and clearer, and other people steady themselves around you.",
+    shadow: "Control can freeze things, your own feelings included. People may read you as distant.",
+    plus: ["bloom", "They share your patience and pull you toward growth."],
+    minus: ["storm", "Chaos you can’t contain."],
+    paths: [
+      { name: "Thawing", summit: "Let someone see you upset without fixing it first.", steps: ["Say “that frustrated me” once this week.", "Tell a friend you’re excited about something, out loud.", "Let a feeling show on your face in a conversation.", "Talk about something that hurt while it still hurts."] },
+      { name: "Loosening control", summit: "Hand off something important and don’t check on it." },
+      { name: "Trying what you can’t plan", summit: "Say yes to a trip or plan with no plan at all." } ] },
+
+  { id: "bloom", layer: "F", name: "Bloom", color: "#93d998", v: { T: -1, G: 0, H: 1.5, I: 0 }, sig: ["H", "T"],
+    tagline: "You grow things slowly, and they become beautiful.",
+    gift: "Patient transformation of skills, people and projects. You see what something could become and you tend it until it does.",
+    shadow: "You wait for the perfect season. Some things never get planted.",
+    plus: ["lightning", "A spark to start what you’ll grow."],
+    minus: ["iron", "They try to force what needs time."],
+    paths: [
+      { name: "Starting before it’s time", summit: "Launch something before you feel ready.", steps: ["Start one thing you’ve been “preparing” for.", "Set a start date and tell someone.", "Share an early version and ask for input.", "Begin the big thing with a rough plan instead of a perfect one."] },
+      { name: "Pruning", summit: "End a project you love that isn’t working." },
+      { name: "Growing yourself", summit: "Invest in your own growth the way you invest in others’." } ] },
+
+  { id: "iron", layer: "F", name: "Iron", color: "#d08f6d", v: { T: 1, G: 2, H: 0, I: 1.5 }, sig: ["G", "I"],
+    tagline: "You decide, then you make it so.",
+    gift: "Drive and decisiveness. You build hard and fast, you hold a high bar, and you don’t quit.",
+    shadow: "You steamroll, including people and your own limits. Burnout is your blind spot.",
+    plus: ["ice", "They share your structure and cool your heat."],
+    minus: ["quicksilver", "They keep changing the plan."],
+    paths: [
+      { name: "Rest as strategy", summit: "Take real time off with no work and no guilt.", steps: ["Stop at a set time one evening this week, even mid-task.", "Take one full day off with no work at all.", "Schedule rest before you need it, not after you crash.", "Take a full week away and notice that nothing collapses."] },
+      { name: "Asking instead of deciding", summit: "Let a group decide something you’d normally decide for them." },
+      { name: "Letting something be unfinished", summit: "Walk away from something that isn’t worth finishing." } ] },
+
+  { id: "time", layer: "F", name: "Time", color: "#dcbd7e", v: { T: -2, G: 0, H: -2, I: -1 }, sig: ["H", "T"],
+    tagline: "You take the long view, and you’re usually right.",
+    gift: "Patience and perspective. You know what will matter in a year, and you keep what deserves keeping.",
+    shadow: "You live in the past or the future, rarely now. Change can feel like loss.",
+    plus: ["bloom", "Equally patient, and always pulling toward the future."],
+    minus: ["lightning", "All motion, no memory."],
+    paths: [
+      { name: "Being present", summit: "Spend a full day without planning ahead or looking back.", steps: ["Notice how often you think about the past or future in one day.", "Do one thing this week with your full attention.", "Leave your phone behind for an outing.", "Spend a day doing what you want with no plan."] },
+      { name: "Saying yes to the new", summit: "Change something big you’ve kept the same for years." },
+      { name: "Acting before you’re certain", summit: "Make a decision with only 70% of the information." } ] },
+
+  { id: "void", layer: "F", name: "Void", color: "#9488c4", v: { T: 0, G: -1, H: 1, I: -2 }, sig: ["I", "G"],
+    tagline: "You’re calm in the face of the unknown.",
+    gift: "Open, unshakeable, and curious about the big questions. Crisis doesn’t scare you because you’ve already pictured the worst.",
+    shadow: "Detachment. You can float above your own life instead of living in it.",
+    plus: ["bloom", "They share your openness and give it roots."],
+    minus: ["storm", "Too much weather in your quiet."],
+    paths: [
+      { name: "Committing to something concrete", summit: "Commit to one thing for a full year.", steps: ["Do one small thing every day for a week.", "Join something with a regular schedule.", "Make a promise to someone and keep it.", "Choose one direction and say no to the others."] },
+      { name: "Caring out loud", summit: "Tell people what you care about, and why." },
+      { name: "Building a routine", summit: "Have a daily routine you actually keep." } ] },
+
+  { id: "quicksilver", layer: "F", name: "Quicksilver", color: "#d3dae6", v: { T: 1, G: -2, H: 1, I: 0 }, sig: ["G", "H"],
+    tagline: "Change the plan? You were already improvising.",
+    gift: "Adaptable and quick. You thrive in chaos and can make almost anything work.",
+    shadow: "No foundation. You shift with every situation and struggle to build anything that lasts.",
+    plus: ["iron", "They give your improvising a backbone."],
+    minus: ["time", "Tradition for its own sake feels like a cage."],
+    paths: [
+      { name: "Building a foundation", summit: "Build something that only works because you stuck with it.", steps: ["Keep one habit for two weeks straight.", "Finish one thing past the point where it stopped being fun.", "Plan one week in advance and follow it.", "Commit to a skill for six months and track your progress."] },
+      { name: "Sticking with one thing", summit: "Stay with one project, job or place through the boring middle." },
+      { name: "Planning ahead", summit: "Make a plan for the next year and follow it." } ] },
+];
+const POWER = Object.fromEntries(POWERS.map(p => [p.id, p]));
+
+// ---------- Scoring ----------
+const SIG_W = 2, OTHER_W = 0.5, FLAVOR_W = 0.25;
+// Averaged answers cluster nearer 0 than the ±2 profiles, so profiles are scaled down to the same range.
+let PROFILE_SCALE = 0.65;
+
+function scoreAnswers(answers) {
+  const sum = {}, wt = {};
+  for (const q of QUESTIONS) {
+    const a = answers[q.id];
+    if (a === undefined || a === null) continue;
+    const w = q.flavor ? FLAVOR_W : 1;
+    const s = q.kind === "scale" ? { [q.dim]: a } : q.options[a][1];
+    for (const d in s) { sum[d] = (sum[d] || 0) + w * s[d]; wt[d] = (wt[d] || 0) + w; }
+  }
+  const out = {};
+  for (const d in DIMS) out[d] = wt[d] ? sum[d] / wt[d] : 0;
+  return out;
+}
+
+function rank(scores, layer) {
+  return POWERS.filter(p => p.layer === layer).map(p => {
+    let d = 0;
+    for (const k of LAYER_DIMS[layer]) d += (p.sig.includes(k) ? SIG_W : OTHER_W) * (scores[k] - PROFILE_SCALE * p.v[k]) ** 2;
+    return { p, d };
+  }).sort((a, b) => a.d - b.d);
+}
+</script>
+
+<script>
+// ---------- State ----------
+const KEY = "ef.v1";
+let state = load() || { screen: "intro", i: 0, answers: {}, notme: {}, avoid: {}, rate: {} };
+function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+const app = document.getElementById("app");
+const root = document.documentElement;
+const SCALE_VALUES = [-2, -1, 0, 1, 2];
+
+function go(screen) { state.screen = screen; save(); render(); window.scrollTo(0, 0); }
+
+function render() {
+  if (state.screen === "quiz") return renderQuiz();
+  if (state.screen === "result") return renderResult();
+  return renderIntro();
+}
+
+// ---------- Intro ----------
+function renderIntro() {
+  root.style.setProperty("--c", "#c4b5ff"); root.style.removeProperty("--c2");
+  const done = Object.keys(state.answers).length === QUESTIONS.length;
+  const names = POWERS.map(p => p.name).join(" · ");
+  app.innerHTML = `
+    <div class="fade" style="display:flex;flex-direction:column;gap:28px;padding-top:6vh">
+      <span class="eyebrow">Element &amp; Form</span>
+      <h1>What do you bend?</h1>
+      <p class="lede">${QUESTIONS.length} questions. You get two powers, what each one costs you, and where you’d grow if you stopped avoiding it.</p>
+      <div class="layers">
+        <div class="layer"><b>Element</b><span>How you are with people</span></div>
+        <div class="layer"><b>Form</b><span>How you act, and how the world lands on you</span></div>
+      </div>
+      <p class="hint">Answer for how you usually are, not how you feel today. There are no good or bad answers. Results are saved anonymously to help improve the quiz.</p>
+      <div class="btn-row">
+        <button class="btn" id="start">${done ? "Retake" : Object.keys(state.answers).length ? "Continue" : "Begin"}</button>
+        ${done ? `<button class="btn ghost" id="last">See my result</button>` : ""}
+      </div>
+      <p class="orbit">${names}</p>
+    </div>`;
+  document.getElementById("start").onclick = () => {
+    if (done) state = { screen: "quiz", i: 0, answers: {}, notme: {}, avoid: {}, rate: {} };
+    go("quiz");
+  };
+  const last = document.getElementById("last");
+  if (last) last.onclick = () => go("result");
+}
+
+// ---------- Quiz ----------
+function renderQuiz() {
+  root.style.setProperty("--c", "#c4b5ff"); root.style.removeProperty("--c2");
+  const q = QUESTIONS[state.i];
+  const n = QUESTIONS.length;
+  const cur = state.answers[q.id];
+  let body;
+  if (q.kind === "scale") {
+    body = `
+      <div class="scale">${SCALE_VALUES.map((v, k) => `<button class="opt ${cur === v ? "on" : ""}" data-v="${v}" aria-label="${k + 1} of 5">${k + 1}</button>`).join("")}</div>
+      <div class="scale-ends"><span>${q.ends[0]}</span><span>${q.ends[1]}</span></div>`;
+  } else {
+    body = `<div class="opts">${q.options.map((o, k) => `<button class="opt ${cur === k ? "on" : ""}" data-k="${k}">${o[0]}</button>`).join("")}</div>`;
+  }
+  app.innerHTML = `
+    <div class="top">
+      <button class="back" id="back" aria-label="Previous question" ${state.i === 0 ? "" : ""}>←</button>
+      <div class="bar"><i style="width:${(state.i / n) * 100}%"></i></div>
+      <span class="count">${state.i + 1}/${n}</span>
+    </div>
+    <div class="fade" style="display:flex;flex-direction:column;gap:22px;padding-top:4vh">
+      ${q.flavor ? `<span class="tag">Just for fun</span>` : ""}
+      <p class="prompt">${q.prompt}</p>
+      ${body}
+    </div>`;
+  document.getElementById("back").onclick = () => {
+    if (state.i === 0) return go("intro");
+    state.i--; save(); renderQuiz();
+  };
+  app.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+    const val = q.kind === "scale" ? Number(b.dataset.v) : Number(b.dataset.k);
+    state.answers[q.id] = val;
+    app.querySelectorAll(".opt").forEach(x => x.classList.toggle("on", x === b));
+    save();
+    setTimeout(() => {
+      if (state.i < n - 1) { state.i++; save(); renderQuiz(); window.scrollTo(0, 0); }
+      else go("result");
+    }, 220);
+  });
+}
+
+// ---------- Result ----------
+function renderResult() {
+  const s = scoreAnswers(state.answers);
+  const er = rank(s, "E"), fr = rank(s, "F");
+  const el = er[0].p, fm = fr[0].p;
+  cur = { el, fm, er, fr, s };
+  if (!state.sid) { state.sid = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); save(); }
+  root.style.setProperty("--c", el.color); root.style.setProperty("--c2", fm.color);
+
+  app.innerHTML = `
+    <div class="fade" style="display:flex;flex-direction:column;gap:16px">
+      <span class="eyebrow">Your result</span>
+      <div class="reveal">
+        ${card(el, "Element", er[1].p)}
+        ${card(fm, "Form", fr[1].p)}
+      </div>
+    </div>
+    <nav class="jump"><a href="#element">Element · ${el.name}</a><a href="#form">Form · ${fm.name}</a></nav>
+    ${section(el, "Element", "How you are with people", s)}
+    ${section(fm, "Form", "How you act, and how the world lands on you", s)}
+    ${feedback(el, fm)}
+    ${under(s)}
+    <div class="btn-row"><button class="btn ghost" id="retake">Retake the quiz</button></div>`;
+
+  app.querySelectorAll("[data-nm]").forEach(b => b.onclick = () => {
+    const k = b.dataset.nm; state.notme[k] = !state.notme[k]; save();
+    b.closest(".shadow-line").classList.toggle("off", !!state.notme[k]);
+    b.textContent = state.notme[k] ? "Not me ✓" : "Not me";
+    queueSend();
+  });
+  app.querySelectorAll("[data-av]").forEach(b => b.onclick = () => {
+    const k = b.dataset.av; state.avoid[k] = !state.avoid[k]; save();
+    const card = b.closest(".path");
+    card.classList.toggle("open", !!state.avoid[k]);
+    card.querySelector(".steps").hidden = !state.avoid[k];
+    b.textContent = state.avoid[k] ? "I avoid this ✓" : "I avoid this";
+    queueSend();
+  });
+  app.querySelectorAll("[data-rate]").forEach(b => b.onclick = () => {
+    const [layer, v] = b.dataset.rate.split(":"); state.rate[layer] = Number(v); save();
+    app.querySelectorAll(`[data-rate^="${layer}:"]`).forEach(x => x.classList.toggle("on", x === b));
+    queueSend();
+  });
+  const nick = document.getElementById("nick");
+  nick.oninput = () => { state.name = nick.value.slice(0, 40); save(); queueSend(); };
+  document.getElementById("copy").onclick = () => copyResults(el, fm, er, fr, s);
+  queueSend();
+  document.getElementById("retake").onclick = () => { state = { screen: "quiz", i: 0, answers: {}, notme: {}, avoid: {}, rate: {} }; go("quiz"); };
+}
+
+function card(p, label, runner) {
+  return `<div class="pcard" style="--pc:${p.color}">
+    <span class="eyebrow">${label}</span>
+    <span class="name">${p.name}</span>
+    <span class="tl">${p.tagline}</span>
+    <span class="pull">with a pull toward ${runner.name}</span>
+  </div>`;
+}
+
+function section(p, label, sub, s) {
+  const shadows = [{ key: p.id + ":main", text: p.shadow }].concat(
+    (p.variants || []).map((v, k) => ({ key: p.id + ":v" + k, text: v.text, show: v.when(s) })).filter(v => v.show));
+  const plus = POWER[p.plus[0]], minus = POWER[p.minus[0]];
+  return `<section class="section" id="${label.toLowerCase()}" style="--pc:${p.color}">
+    <div class="shead"><span class="eyebrow">${label} · ${sub}</span><h2>${p.name}</h2><p class="muted">${p.tagline}</p></div>
+    <div class="block"><span class="eyebrow">Gift</span><p>${p.gift}</p></div>
+    <div class="block"><span class="eyebrow">Shadow</span>
+      ${shadows.map(sh => `<div class="shadow-line ${state.notme[sh.key] ? "off" : ""}"><p>${sh.text}</p><button class="nm" data-nm="${sh.key}">${state.notme[sh.key] ? "Not me ✓" : "Not me"}</button></div>`).join("")}
+    </div>
+    ${p.edge ? `<div class="block"><span class="eyebrow">Edge</span><p>${p.edge}</p></div>` : ""}
+    <div class="block"><span class="eyebrow">Growth paths</span>
+      <p class="hint">Which of these do you avoid, even though you know it would change things? Tap it to open the ladder.</p>
+      ${p.paths.map((path, k) => pathCard(p, path, k)).join("")}
+    </div>
+    ${p.week ? `<div class="block"><span class="eyebrow">Start this week</span><ul class="plain">${p.week.map(w => `<li>${w}</li>`).join("")}</ul></div>` : ""}
+    ${p.drains ? `<div class="block"><span class="eyebrow">What drains you</span><p>${p.drains}</p></div>` : ""}
+    <div class="duo">
+      <div class="rel plus"><span class="eyebrow">Complements you</span><b style="color:${plus.color}">${plus.name}</b><p>${p.plus[1]}</p></div>
+      <div class="rel"><span class="eyebrow">Throws you off</span><b style="color:${minus.color}">${minus.name}</b><p>${p.minus[1]}</p></div>
+    </div>
+  </section>`;
+}
+
+function pathCard(p, path, k) {
+  const key = p.id + ":p" + k, open = !!state.avoid[key];
+  const steps = path.steps
+    ? `<ol class="ladder">${path.steps.map((st, j) => `<li><span>${j + 1}</span>${st}</li>`).join("")}<li class="top-rung"><span>★</span>${path.summit}</li></ol>`
+    : `<p class="soon">The full ladder for this path is coming in the next draft.</p>`;
+  return `<div class="path ${open ? "open" : ""}">
+    <div class="path-top"><div><h4>${path.name}</h4><p class="summit"><b>Summit</b>${path.summit}</p></div>
+    <button class="avoid" data-av="${key}">${open ? "I avoid this ✓" : "I avoid this"}</button></div>
+    <div class="steps" ${open ? "" : "hidden"}>${steps}</div>
+  </div>`;
+}
+
+function feedback(el, fm) {
+  const row = (layer, p) => `<div class="rate"><span>How right is <b style="color:${p.color}">${p.name}</b> for you?</span>
+    <div class="chips">${[1, 2, 3, 4, 5].map(v => `<button class="chip ${state.rate[layer] === v ? "on" : ""}" data-rate="${layer}:${v}">${v}</button>`).join("")}</div></div>`;
+  return `<div class="feedback">
+    <h3>Is it right?</h3>
+    ${row("E", el)}${row("F", fm)}
+    <div class="rate"><label for="nick">Your first name (optional)</label>
+      <input id="nick" class="nick" maxlength="40" autocomplete="given-name" value="${(state.name || "").replace(/"/g, "&quot;")}" placeholder="Leave blank to stay anonymous"></div>
+    <p class="hint">1 is “not me at all”, 5 is “this is so me.” Your ratings, any lines you marked “Not me”, and the paths you avoid are saved with your result.</p>
+    <div class="btn-row"><button class="btn" id="copy">Copy my result</button></div>
+    <p class="copied" id="copied"></p>
+  </div>`;
+}
+
+function under(s) {
+  return `<details><summary>Under the hood: your eight scores</summary><div class="dims">
+    ${Object.entries(DIMS).map(([k, d]) => {
+      const v = s[k], left = v < 0 ? 50 + (v / 2) * 50 : 50, width = Math.abs(v / 2) * 50;
+      return `<div class="dim" style="--dc:${d.layer === "E" ? "var(--c)" : "var(--c2)"}">
+        <div class="dim-labels"><span>${d.neg}</span><b>${d.name} ${v >= 0 ? "+" : ""}${v.toFixed(2)}</b><span>${d.pos}</span></div>
+        <div class="track"><i style="left:${left}%;width:${Math.max(width, 0.8)}%"></i></div></div>`;
+    }).join("")}
+  </div></details>`;
+}
+
+// ---------- Saving results (Google Apps Script web app; blank = off) ----------
+const ENDPOINT = "";
+let cur = null, sendTimer = null;
+function payload() {
+  const { el, fm, er, fr, s } = cur;
+  return {
+    id: state.sid, name: state.name || "", version: "v1",
+    element: el.name, elementPull: er[1].p.name, elementRating: state.rate.E || "",
+    form: fm.name, formPull: fr[1].p.name, formRating: state.rate.F || "",
+    notMe: Object.keys(state.notme).filter(k => state.notme[k]),
+    avoids: Object.keys(state.avoid).filter(k => state.avoid[k]).map(k => { const [id, pk] = k.split(":p"); return POWER[id].name + ": " + POWER[id].paths[Number(pk)].name; }),
+    scores: Object.fromEntries(Object.keys(DIMS).map(k => [k, Math.round(s[k] * 100) / 100])),
+    answers: QUESTIONS.map(q => state.answers[q.id]),
+  };
+}
+function queueSend() {
+  if (!ENDPOINT || !cur) return;
+  clearTimeout(sendTimer);
+  sendTimer = setTimeout(() => {
+    try {
+      fetch(ENDPOINT, { method: "POST", mode: "no-cors", keepalive: true,
+        headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload()) }).catch(() => {});
+    } catch (e) {}
+  }, 1200);
+}
+
+function copyResults(el, fm, er, fr, s) {
+  const nm = Object.keys(state.notme).filter(k => state.notme[k]);
+  const av = Object.keys(state.avoid).filter(k => state.avoid[k]).map(k => {
+    const [id, pk] = k.split(":p"); return POWER[id].paths[Number(pk)].name;
+  });
+  const txt = [
+    `Element & Form result`,
+    `Element: ${el.name} (pull toward ${er[1].p.name}), rated ${state.rate.E || "–"}/5`,
+    `Form: ${fm.name} (pull toward ${fr[1].p.name}), rated ${state.rate.F || "–"}/5`,
+    `Not me: ${nm.length ? nm.join(", ") : "none"}`,
+    `Avoids: ${av.length ? av.join(", ") : "none"}`,
+    `Scores: ${Object.keys(DIMS).map(k => `${k}${s[k] >= 0 ? "+" : ""}${s[k].toFixed(2)}`).join(" ")}`,
+    `Answers: ${QUESTIONS.map(q => state.answers[q.id]).join(",")}`,
+  ].join("\n");
+  const msg = document.getElementById("copied");
+  const fallback = () => {
+    msg.innerHTML = `Copy this text:<textarea class="fallback" id="fb" readonly>${txt}</textarea>`;
+    const t = document.getElementById("fb"); t.focus(); t.select();
+  };
+  try {
+    navigator.clipboard.writeText(txt).then(() => { msg.textContent = "Copied. Paste it into a message."; }, fallback);
+  } catch (e) { fallback(); }
+}
+
+render();
+</script>
+
+</body>
+</html>
