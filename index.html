@@ -135,7 +135,7 @@ p { margin: 0; }
 .path.open { border-color: color-mix(in srgb, var(--pc) 60%, var(--line)); }
 .path-top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
 .path-top div { min-width: 0; }
-.path h4 { margin: 0; font-size: 17px; font-weight: 600; }
+.path h4 { margin: 0 0 4px; font-size: 16.5px; font-weight: 600; line-height: 1.4; }
 .summit { font-size: 14px; color: var(--muted); }
 .summit b { color: var(--pc); font-weight: 500; font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; margin-right: 6px; }
 .avoid { flex: none; background: none; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 13px; white-space: nowrap; }
@@ -212,10 +212,11 @@ const QUESTIONS = [
     ["Annoying, but I’ll have a new plan in ten minutes", { G: -1, T: 0.5 }],
     ["It throws me off more than I’d admit", { I: 2, G: 1 }],
     ["I already had a backup", { G: 2 }] ] },
-  { id: "q4", prompt: "Which would hurt more to lose touch with?", options: [
-    ["My one closest friend, easily", { B: 2 }],
-    ["Honestly, both about the same", { B: 0 }],
-    ["My wider circle. That’s where most of my life happens", { B: -2 }] ] },
+  { id: "q4", prompt: "How long have most of your current close friends been in your life?", options: [
+    ["Most of them for ten years or more", { B: 2, H: -0.5 }],
+    ["A mix of old friends and newer ones", { B: 0.5 }],
+    ["Mostly from the last couple of years", { B: -1, H: 1 }],
+    ["It changes a lot. I move between groups", { B: -2, H: 1 }] ] },
   { id: "q5", prompt: "In a group project, you usually end up as…", options: [
     ["The one presenting it", { P: 2 }],
     ["The one keeping everyone organized", { P: -1, G: 1 }],
@@ -330,18 +331,18 @@ const QUESTIONS = [
   { id: "q25", prompt: "You have to give someone news they won’t want to hear. What matters most to you?", options: [
     ["That it’s clear and accurate", { C: -2 }],
     ["That they understand the reasons", { C: -1 }],
-    ["That they feel supported", { C: 1 }],
-    ["How they’ll feel afterward", { C: 2 }] ] },
+    ["That they don’t feel alone with it", { C: 1 }],
+    ["Softening it, even if some details get left out", { C: 2 }] ] },
   { id: "q26", prompt: "You’re traveling alone and have a free evening in a city you’ve never been to.", options: [
     ["Find an event or a bar and meet people", { R: 2 }],
     ["Message anyone I know who lives there", { R: 1, B: -0.5 }],
     ["Wander and explore on my own", { R: -1, H: 1 }],
     ["A good dinner alone with a book", { R: -2 }] ] },
-  { id: "q27", prompt: "Something big happens in your life, good or bad. What do you usually do?", options: [
-    ["Tell one or two people, and that’s it for a while", { B: 2 }],
-    ["Tell a handful of close friends", { B: 1 }],
-    ["Tell lots of people, or post about it", { B: -1.5, R: 0.5 }],
-    ["Keep it to myself until I’ve worked it out", { R: -1, P: -0.5 }] ] },
+  { id: "q27", prompt: "Something hard happens, like a breakup or losing a job. In the first couple of weeks, who do you talk to about it?", options: [
+    ["One or two people I trust completely", { B: 2 }],
+    ["A handful of close friends", { B: 1 }],
+    ["Lots of people. I talk it through with whoever’s around", { B: -1.5, R: 0.5 }],
+    ["Nobody for a while. I work it out on my own first", { R: -1, P: -0.5 }] ] },
   { id: "q28", prompt: "In a heated conversation, you usually…", options: [
     ["Say exactly what I think in the moment, and sometimes regret it", { T: 2, I: 0.5 }],
     ["Say what I think, but choose my words", { T: 0.5 }],
@@ -402,14 +403,21 @@ const POWERS = [
 
   { id: "wind", layer: "E", name: "Wind", color: "#a9dcf2", v: { R: 1.5, P: 0, B: -2, C: -1 }, sig: ["B", "R"],
     tagline: "You belong everywhere and are held by nothing.",
-    gift: "Easygoing, free, at home in any group. You keep things light when they need to be, and nobody has to work hard to be around you.",
-    shadow: "Lots of people know you; few know you. You tend to leave before things get heavy.",
+    gift: "Easygoing, free, and at home in any group. You can walk into a new circle and belong within weeks, and you keep things light when they need to be. You’ve moved through more kinds of people than most, and it shows in how easily you connect.",
+    shadow: "Lots of people know you; few really know you. You tend to drift before things get deep, so friendships stay light and few of them last longer than a season or two.",
+    variants: [
+      { when: s => s.H > 0.6, text: "It isn’t only friendships. Jobs, projects and plans get the same treatment: you move on right before they could have turned into something long-term." },
+      { when: s => s.I > 0.6, text: "When something gets heavy, you feel the pull to leave instead of staying for the hard part." },
+      { when: s => s.B < -1, text: "Being needed can feel like being trapped, so you keep everyone at a comfortable distance." } ],
+    edge: "Your ease with people is a real advantage: you meet more people in a year than most do in five. Stay long enough for a few of them to become lifelong, and you get both the range and the roots. The same goes for work: your range plus one thing you stick with is a rare combination.",
+    week: ["Pick one person from a group you drifted away from and reach out with an actual plan.", "Say yes to a second or third hangout with someone new instead of moving on."],
+    drains: "Obligation for its own sake. Groups that expect you to always be there. Heavy situations with no way out.",
     plus: ["threads", "They share your wide reach but tie it into something that lasts."],
     minus: ["blood", "Their loyalty can feel like a cage."],
     paths: [
       { name: "Staying", summit: "Let one friendship get deep enough that losing it would hurt.", steps: ["Say yes to a second hangout with someone new.", "Share something real, not just a funny story.", "Show up when a friend is going through something heavy.", "Make a standing plan with one person and keep it for months."] },
-      { name: "Being known", summit: "Tell someone the thing about you most people never find out." },
-      { name: "Committing", summit: "Commit to a place, group or person for longer than feels comfortable." } ] },
+      { name: "Being known", summit: "Tell someone the thing about you most people never find out.", steps: ["Tell someone what you actually care about, not just what you’re up to.", "Answer “how are you?” honestly once this week.", "Share something you’re unsure or worried about with a friend.", "Tell one person the part of your story you usually skip."] },
+      { name: "Committing", summit: "Commit to a place, group, person or path for longer than feels comfortable.", steps: ["Finish something you’d normally drop once it became routine.", "Join one group and show up every week for two months.", "Stay in a job or project past the point where it stopped feeling new.", "Make a commitment that runs a full year, and keep it."] } ] },
 
   { id: "light", layer: "E", name: "Light", color: "#ffe28e", v: { R: 0.5, P: 2, B: 0, C: -1.5 }, sig: ["P", "C"],
     tagline: "You say the thing everyone was thinking.",
@@ -616,6 +624,30 @@ const POWERS = [
 ];
 const POWER = Object.fromEntries(POWERS.map(p => [p.id, p]));
 
+// The pattern each growth path answers, as a full sentence, in the same order as each power's paths.
+const PATTERNS = {
+  gravity: ["You wait for people to come to you instead of making the first move.", "You hold back from putting yourself where people can really see you.", "You listen to everyone, but rarely let anyone see what you’re carrying."],
+  sound: ["You swallow what you want so things stay smooth.", "You avoid conflict until small problems turn into big ones.", "You notice far more than you ever say or make anything with."],
+  flame: ["You move on when the excitement fades, before things get deep.", "You fill your time with people so you never have to be alone.", "You talk and perform more than you listen."],
+  wind: ["You drift away before friendships get deep enough to really matter.", "Lots of people know you, but almost nobody knows the real you.", "You keep your options open instead of committing to a place, a group or a path."],
+  light: ["Your honesty can hit harder than it needs to.", "You hand people answers before they’ve asked for them.", "You find it hard to admit when you’re wrong."],
+  night: ["You hold back from joining in until you’re sure it’s safe.", "You keep what you actually want to yourself.", "You handle everything alone, even when help is right there."],
+  blood: ["You take care of everyone, but rarely let anyone take care of you.", "You step in and decide what’s best for the people you love.", "You hold on to people long after the relationship has run its course.", "You hold on to hurt long after it happened.", "You keep your circle closed to new people."],
+  threads: ["You help everyone, but rarely let yourself be helped.", "You say yes to things you don’t want to do.", "You keep up connections that only drain you."],
+  stone: ["You keep your feelings to yourself, even with the people closest to you.", "Once you’ve made up your mind, you rarely change it.", "You carry hard times alone instead of leaning on anyone."],
+  crystal: ["You hold work back until it’s perfect, so a lot of it is never seen.", "You only do things you can be good at.", "Unexpected changes throw you off more than they should."],
+  lightning: ["You start far more than you finish.", "You react before you’ve thought it through.", "You avoid anything slow or repetitive, even when it matters."],
+  tide: ["You go along with whatever happens instead of choosing a direction.", "You go along with other people’s plans, even when you’d choose differently.", "You take so long to decide that chances pass you by."],
+  storm: ["Your mood makes your decisions for you.", "You run until you crash instead of recovering along the way.", "Your intensity scatters in every direction instead of into one thing."],
+  ice: ["You keep your feelings hidden, even when showing them would help.", "You need everything under your control.", "You avoid situations you can’t plan for."],
+  bloom: ["You wait until you feel ready, and some things never start.", "You keep projects alive long after they’ve stopped working.", "You put more into growing others than growing yourself."],
+  iron: ["You push through instead of resting, until something breaks.", "You make the call for everyone instead of asking.", "You finish things just because you started them."],
+  time: ["You spend more time in the past or the future than in the present.", "You stick with what you know instead of trying something new.", "You wait for certainty before you act."],
+  void: ["You keep your distance instead of committing to anything concrete.", "You keep what you care about to yourself.", "Your days have no structure, so the things you care about slip."],
+  quicksilver: ["You switch to something new before anything has time to take root.", "You leave things as soon as they get boring.", "You improvise everything instead of planning ahead."],
+};
+for (const p of POWERS) (PATTERNS[p.id] || []).forEach((t, k) => { if (p.paths[k]) p.paths[k].pattern = t; });
+
 // ---------- Scoring ----------
 const SIG_W = 2, OTHER_W = 0.5, FLAVOR_W = 0.25;
 // Averaged answers cluster nearer 0 than the ±2 profiles, so profiles are scaled down to the same range.
@@ -654,7 +686,7 @@ function rank(scores, layer) {
 
 <script>
 // ---------- State ----------
-const KEY = "ef.v3";
+const KEY = "ef.v4";
 let state = load() || { screen: "intro", i: 0, answers: {}, notme: {}, avoid: {}, rate: {} };
 function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
@@ -704,6 +736,7 @@ function renderIntro() {
 function optionOrder(q) {
   if (!state.seed) { state.seed = Math.random().toString(36).slice(2); save(); }
   const idx = q.options.map((_, k) => k);
+  if (q.fixed) return idx; // for questions whose options refer to each other ("both", "neither")
   let h = 0;
   for (const ch of state.seed + q.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   for (let i = idx.length - 1; i > 0; i--) {
@@ -834,8 +867,8 @@ function section(p, label, sub, s) {
       ${shadows.map(sh => `<div class="shadow-line ${state.notme[sh.key] ? "off" : ""}"><p>${sh.text}</p><button class="nm" data-nm="${sh.key}">${state.notme[sh.key] ? "Not me ✓" : "Not me"}</button></div>`).join("")}
     </div>
     ${p.edge ? `<div class="block"><span class="eyebrow">Edge</span><p>${p.edge}</p></div>` : ""}
-    <div class="block"><span class="eyebrow">Growth paths</span>
-      <p class="hint">Each path is something people like you tend to avoid. Tap “This is me” on the ones that fit, and the steps open.</p>
+    <div class="block"><span class="eyebrow">Where you could grow</span>
+      <p class="hint">Patterns that often come with ${p.name}. Tap “This is me” on any that fit, and you’ll get steps that build, one at a time, toward a goal.</p>
       ${p.paths.map((path, k) => [path, k]).filter(([path]) => !path.when || path.when(s)).map(([path, k]) => pathCard(p, path, k)).join("")}
     </div>
     ${p.week ? `<div class="block"><span class="eyebrow">Start this week</span><ul class="plain">${p.week.map(w => `<li>${w}</li>`).join("")}</ul></div>` : ""}
@@ -850,10 +883,10 @@ function section(p, label, sub, s) {
 function pathCard(p, path, k) {
   const key = p.id + ":p" + k, open = !!state.avoid[key];
   const steps = path.steps
-    ? `<ol class="ladder">${path.steps.map((st, j) => `<li><span>${j + 1}</span>${st}</li>`).join("")}<li class="top-rung"><span>★</span>${path.summit}</li></ol>`
-    : `<p class="soon">The full ladder for this path is coming in the next draft.</p>`;
+    ? `<ol class="ladder">${path.steps.map((st, j) => `<li><span>${j + 1}</span>${st}</li>`).join("")}<li class="top-rung"><span>★</span>Goal: ${path.summit}</li></ol>`
+    : `<ol class="ladder"><li class="top-rung"><span>★</span>Goal: ${path.summit}</li></ol><p class="soon">Smaller steps toward this goal are coming in the next draft.</p>`;
   return `<div class="path ${open ? "open" : ""}">
-    <div class="path-top"><div><h4>${path.name}</h4><p class="summit"><b>Summit</b>${path.summit}</p></div>
+    <div class="path-top"><div><h4>${path.pattern || path.name}</h4><p class="summit"><b>Growth path</b>${path.name}</p></div>
     <button class="avoid" data-av="${key}">${open ? "This is me ✓" : "This is me"}</button></div>
     <div class="steps" ${open ? "" : "hidden"}>${steps}</div>
   </div>`;
@@ -891,7 +924,7 @@ function payload() {
   const { el, fm, er, fr, s } = cur;
   return {
     // version notes which layers the person switched to their runner-up (ratings then apply to that power)
-    id: state.sid, name: state.name || "", version: "v3" + (state.view.E ? "+E" : "") + (state.view.F ? "+F" : ""),
+    id: state.sid, name: state.name || "", version: "v4" + (state.view.E ? "+E" : "") + (state.view.F ? "+F" : ""),
     element: er[0].p.name, elementPull: er[1].p.name, elementRating: state.rate.E || "",
     form: fr[0].p.name, formPull: fr[1].p.name, formRating: state.rate.F || "",
     notMe: Object.keys(state.notme).filter(k => state.notme[k]),
