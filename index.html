@@ -100,6 +100,12 @@ p { margin: 0; }
 .hint { font-size: 13px; color: var(--muted); }
 
 /* Result */
+.hero { display: flex; flex-direction: column; gap: 12px; padding-top: 2vh; }
+.combo-name { font-size: clamp(56px, 16vw, 92px); background: linear-gradient(100deg, var(--c), var(--c2, var(--c))); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: 4px; overflow-wrap: anywhere; }
+.pair { font-family: var(--mono); font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.hero .blend { max-width: 62ch; }
+.last-combo { font-size: 15px; color: var(--muted); }
+.last-combo b { font-family: var(--display); font-weight: 400; font-size: 26px; color: var(--fg); margin-right: 6px; }
 .reveal { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .pcard {
   position: relative; overflow: hidden; border-radius: 18px; padding: 18px 16px 20px;
@@ -372,13 +378,19 @@ const POWERS = [
       { when: s => s.G > 0.6, text: "Once someone is in your orbit, you can hold on tighter than they want, and you may notice too late that they needed room." } ],
     edge: "Your pull works whether or not you use it, but it’s far stronger on purpose. Many of the relationships you want already exist, just dormant. Your opening is to wake them up, and to add a few new ones by choice instead of by chance.",
     week: ["Reach out to someone you’ve let drift and suggest an actual plan, not “we should catch up sometime.”", "Next time you catch yourself waiting for someone to text first, ask whether you’re being patient or protecting yourself."],
+    amps: [
+      { strength: "People tell you things they haven’t told anyone.", name: "The trusted one", summit: "Turn being the person people confide in into a role where they come to you on purpose.", steps: ["Think of who came to you with something real lately, and follow up with them.", "Ask someone a question that goes past small talk, and really listen to the answer.", "Offer to be a regular sounding board for someone going through a change.", "Take on mentoring, coaching, leading a small team, or another role built on trust."] },
+      { strength: "Your relationships last for years.", name: "Tending your circle", summit: "Keep a circle of deep friendships strong across decades, on purpose.", steps: ["List the five people who matter most to you and when you last saw each one.", "Reach out to the one you’ve seen least.", "Set a standing plan with one of them, like a monthly call or a yearly trip.", "Host something that brings your people together, and repeat it every year."] },
+      { strength: "You can be the center of a room without being the loudest in it.", name: "Quiet leadership", summit: "Lead a group in your own way, as the person everyone gathers around.", steps: ["Notice where people already gather around you.", "Make one plan for a group instead of waiting for someone else to.", "Host something small and make it a regular thing.", "Take the lead on a project or group that runs on trust instead of volume."] } ],
+    year: ["Make the first move in five friendships this year: the invite, the call, the plan.", "Let one or two people be your safe place the way you are theirs.", "Put something of yours where people can see it, like a project, a role or an opinion."],
     drains: "Rooms where everyone is performing. Friendships where you’re the only one holding the thread. Being someone’s convenience instead of their person.",
+    threats: ["The quiet fade. Friendships you’re waiting on can end without anyone deciding to end them.", "Being everyone’s confidant and nobody’s. People can lean on you for years without knowing what you carry.", "Waiting to be chosen. Jobs, friendships and chances often go to whoever asked first."],
     plus: ["flame", "They make the first move without thinking and drag you into plans you’d never have started. You give their warmth a place to land and something to come back to."],
     minus: ["wind", "They keep things light, wide and moving. You invest, they drift, and you end up reading their freedom as a verdict on you. It usually isn’t one."],
     paths: [
       { name: "Social courage", summit: "Approach someone you’re drawn to and ask them out.", steps: ["Start a short chat with someone you’d normally just nod at: a barista, a neighbor, a coworker.", "Ask a stranger a genuine question, like a recommendation or their opinion.", "Start a conversation with someone new at an event, with no exit plan.", "Approach someone you’re drawn to, just to talk, no agenda."] },
-      { name: "Being visible", summit: "Put your real self somewhere public: a post, a talk, a project with your name on it." },
-      { name: "Letting someone in", summit: "Let someone see you struggling while it’s happening, not after." } ] },
+      { name: "Being visible", summit: "Put your real self somewhere public: a post, a talk, a project with your name on it.", steps: ["Share an opinion in a group before anyone asks for it.", "Show one person something you made or wrote.", "Present a piece of work you’d normally let someone else present.", "Speak in front of a group about something you care about."] },
+      { name: "Letting someone in", summit: "Let someone see you struggling while it’s happening, not after.", steps: ["Answer “how are you?” honestly once this week.", "Tell a friend about something small that’s bothering you.", "Ask for advice on something you’d normally work out alone.", "Call someone on a bad day, instead of telling them about it once it’s over."] } ] },
 
   { id: "sound", layer: "E", name: "Sound", color: "#6fd6cb", v: { R: -1, P: -1, B: 0, C: 2 }, sig: ["C", "R"],
     tagline: "You hear the room before anyone speaks.",
@@ -390,24 +402,43 @@ const POWERS = [
       { when: s => s.T < -0.5, text: "You let conflict sit long past the point where it would have been easy to fix." } ],
     edge: "Reading emotions is a real skill, and most people don’t have it. Aimed on purpose, at teaching, care, art, mediation or leadership, it’s a genuine advantage. Left switched on all the time, it’s just noise.",
     week: ["When a mood hits you, ask “is this mine?” Just naming where it came from turns down the volume.", "Say one preference out loud that you’d normally swallow, like where to eat or what to watch."],
+    amps: [
+      { strength: "You pick up on feelings before people say them.", name: "Reading people as a skill", summit: "Use what you sense in a role where understanding people is the work.", steps: ["Notice one feeling you picked up on today before anyone named it.", "Check in privately with someone you sense is struggling.", "Help two people understand each other after a misunderstanding.", "Take on work where understanding people is the job, like teaching, care, coaching, design or mediation."] },
+      { strength: "People feel understood around you.", name: "Making people feel heard", summit: "Become the person people trust with the conversations that matter most.", steps: ["Ask someone a follow-up question about how they felt, not only what happened.", "Say back what you heard before you respond.", "Make space for a friend to talk about something hard, without fixing it.", "Be someone’s steady listener through a whole hard season."] },
+      { strength: "You can tell what a room needs.", name: "Setting the tone", summit: "Shape how a group feels: be the one who makes a team, a home or an event feel right.", steps: ["Notice what makes a room feel easy or tense, and write it down.", "Change one small thing about a gathering: the music, the seating, who sits next to whom.", "Step in gently when a conversation turns tense.", "Take charge of how a group runs, like a team’s rituals or a regular get-together."] } ],
+    year: ["Learn to tell your feelings apart from other people’s, and say which is which.", "Practice asking for what you want until it feels normal, starting with small things.", "Put your read on people to work in a role, a project or a craft where noticing counts."],
     drains: "Tense silences nobody addresses. Loud, chaotic places with no way out. People who say “I’m fine” in a voice that clearly isn’t.",
+    threats: ["Rooms full of tension you didn’t cause but end up carrying home.", "People who rely on you to manage their moods and never ask about yours.", "Keeping the peace until it breaks. Small things you swallow add up to a big blowup or a quiet exit."],
     plus: ["stone", "They’re steady and hard to shake, and their calm gives you somewhere to rest. Their bluntness also gives you permission to be direct."],
     minus: ["flame", "They fill every room they walk into. Around them you spend all your energy tuning to their frequency and have none left for your own."],
     paths: [
       { name: "Saying what you want", summit: "Ask for something big you’ve been hinting at for months.", steps: ["Name a small preference out loud: food, a movie, a time.", "Disagree once in a low-stakes conversation.", "Ask a friend for a favor without over-explaining.", "Tell someone close exactly what you need from them."] },
-      { name: "Healthy conflict", summit: "Have the conversation you’ve been avoiding." },
-      { name: "Turning perception into work", summit: "Make something with what you notice and let people see it." } ] },
+      { name: "Healthy conflict", summit: "Have the conversation you’ve been avoiding.", steps: ["Notice one thing that bothered you this week and say it to yourself plainly.", "Bring up a small issue on the same day it happens.", "Say “I see it differently” in a conversation that matters a little.", "Raise a bigger issue with someone close, and stay in it when it gets uncomfortable."] },
+      { name: "Turning perception into work", summit: "Make something with what you notice and let people see it.", steps: ["Keep a note of small things you notice about people and places.", "Turn one of them into something small: a paragraph, a sketch, a song idea, a photo.", "Show it to one person you trust.", "Finish a bigger piece built from what you notice."] } ] },
 
   { id: "flame", layer: "E", name: "Flame", color: "#ff8f61", v: { R: 2, P: 1.5, B: 0, C: 1 }, sig: ["R", "P"],
     tagline: "You walk in and the room gets warmer.",
-    gift: "You start things socially: the invite, the toast, the first hello. People feel more alive around you, and plans happen because you were there.",
-    shadow: "You need fuel. When attention or energy runs low you burn through people, or burn out.",
+    gift: "You start things socially: the invite, the toast, the first hello. When you walk in, people loosen up and talk more, and plans that would have stayed a group-chat idea actually happen because you pushed them. You make people feel wanted in a room, and they remember that about you.",
+    shadow: "You run on other people’s energy. When the room goes quiet or the attention moves elsewhere, you push harder for a reaction or move on to somewhere warmer, and the people you left can feel it.",
+    variants: [
+      { when: s => s.T > 0.6, text: "You say yes to everything in the moment, then have to quietly back out of half of it." },
+      { when: s => s.I > 0.6, text: "When you don’t get the reaction you hoped for, it stings more than you show. One flat night can make you wonder whether people actually like you." },
+      { when: s => s.B < -0.4, text: "Lots of people love seeing you, and fewer call when things go wrong. You may not have given them the chance." } ],
+    edge: "Warmth that starts things is rare. Most groups fall apart because nobody makes the first move. Add a little staying power, and the things you light keep burning after you leave the room.",
+    amps: [
+      { strength: "You make the first move, and people are glad you did.", name: "Hosting on purpose", summit: "Build a tradition people plan their year around, with you at the center.", steps: ["Invite someone new to a plan you were already making.", "Host something small at your place, even if it’s just takeout.", "Bring back the same plan a second and third time.", "Turn it into a standing thing: a yearly trip, a monthly dinner, a team ritual."] },
+      { strength: "People feel more alive around you.", name: "Lifting the quiet ones", summit: "Use your warmth to bring someone into a group they’d never have found their way into.", steps: ["At your next gathering, find the person at the edge and talk to them first.", "Introduce a quieter friend in a way that makes them look good.", "Hand someone else the spotlight in a story you’d normally tell.", "Take one newcomer under your wing until they have friends of their own there."] },
+      { strength: "You can get a room going when nobody else will.", name: "Warmth as a skill", summit: "Turn your energy into work: a role where getting people excited is the job.", steps: ["Notice what you do that changes a room’s mood, and write it down.", "Volunteer to open, toast or welcome people at something.", "Lead a pitch, a fundraiser or an event where energy decides the outcome.", "Pursue a role built on rallying people, like hosting, teaching, sales or leading a team."] } ],
+    week: ["Text someone who’s gone quiet, with no plan attached, just to check in.", "At your next group thing, spend one whole conversation asking instead of telling."],
+    year: ["Pick two friendships and invest in them one on one, outside groups, every month.", "Learn to enjoy your own company: build in time alone each week and protect it.", "Keep one thing you started going after the excitement fades, whether it’s a club, a project or a plan."],
+    drains: "Rooms where nobody wants to be there. People who stay flat no matter what you try. Long stretches alone that you didn’t choose.",
+    threats: ["The next bright room. A new crowd will always feel warmer than the friends who’ve gotten used to you.", "Mistaking a big reaction for closeness. Loud nights can hide the fact that nobody knows how you’re actually doing.", "Saying yes to everything. Your calendar fills, your energy empties, and the people who matter get what’s left."],
     plus: ["gravity", "A steady center to come back to. They give your warmth somewhere to land."],
     minus: ["night", "Their watching feels like judgment, so you push harder for a reaction and they pull further back."],
     paths: [
       { name: "Depth over spark", summit: "Stay with one person or project through the quiet, boring part.", steps: ["Ask one follow-up question instead of telling your own story.", "Spend an evening with one friend, no group.", "Keep a plan with someone after the excitement has faded.", "Check in on someone who’s gone quiet, with no event attached."] },
-      { name: "Being alone well", summit: "Take a full day or a solo trip alone, and enjoy it." },
-      { name: "Listening without performing", summit: "Go a whole night out mostly asking, not telling." } ] },
+      { name: "Being alone well", summit: "Take a full day or a solo trip alone, and enjoy it.", steps: ["Spend one evening at home alone without filling it with calls or a screen.", "Eat a meal out by yourself.", "Plan a whole Saturday just for yourself, and spend it alone.", "Notice what you actually enjoy when nobody else is there to react."] },
+      { name: "Listening without performing", summit: "Go a whole night out mostly asking, not telling.", steps: ["In your next conversation, ask two questions before sharing anything about yourself.", "Let a silence sit for a few seconds instead of filling it.", "Catch yourself waiting to talk, and drop the story you were saving.", "Spend a dinner learning one thing about each person there that you didn’t know."] } ] },
 
   { id: "wind", layer: "E", name: "Wind", color: "#a9dcf2", v: { R: 1.5, P: 0, B: -2, C: -1 }, sig: ["B", "R"],
     tagline: "You belong everywhere and are held by nothing.",
@@ -435,25 +466,51 @@ const POWERS = [
 
   { id: "light", layer: "E", name: "Light", color: "#ffe28e", v: { R: 0.5, P: 2, B: 0, C: -1.5 }, sig: ["P", "C"],
     tagline: "You say the thing everyone was thinking.",
-    gift: "Honest and clear. You bring hidden things into the open, and people trust you because you don’t spin.",
-    shadow: "Truth without timing. You can show people things they weren’t ready to see, and call it honesty.",
+    gift: "You say the thing everyone was thinking and nobody would say. You bring problems into the open while they’re still small, and people trust you because they always know where they stand with you. When something is off, you’re the one who names it.",
+    shadow: "Truth without timing. You can show people something they weren’t ready to see, sometimes in front of others, and call it honesty when part of it was impatience.",
+    variants: [
+      { when: s => s.T > 0.6, text: "You say it the second you see it. Ten minutes later you’d have said it better, or to fewer people." },
+      { when: s => s.G > 0.6, text: "Once you’ve called something, you hold on to being right. Backing down can feel like lying." },
+      { when: s => s.I < -0.6, text: "Hard truths don’t shake you much, so you can underestimate how much they shake other people." } ],
+    edge: "Clarity is rare, and most groups are starving for someone who’ll say it plainly. Pair it with timing and care, and people won’t only trust you. They’ll come to you first.",
+    amps: [
+      { strength: "People trust you because you don’t spin.", name: "The trusted voice", summit: "Become the person people come to when they want the real answer.", steps: ["When a friend asks what you think, give your honest take with one reason behind it.", "Tell someone a truth they need to hear, in private and kindly.", "Raise a problem everyone in a group is stepping around.", "Take on a role where honest judgment is the job, like reviewing, editing, advising or leading."] },
+      { strength: "You see what’s being hidden and say it out loud.", name: "Naming the problem early", summit: "Spot a problem before anyone else does, name it, and lead the fix.", steps: ["Write down one thing at work or home that everyone ignores.", "Raise it with the person who can change it, along with one idea for fixing it.", "Offer to own part of the fix.", "Lead a change that only happened because you said it first."] },
+      { strength: "Being seen doesn’t scare you.", name: "Speaking up for others", summit: "Use your voice for someone who can’t easily use theirs.", steps: ["Notice who in your group gets talked over.", "Hand a point back to the person who made it first: “Sam said this earlier.”", "Speak up for a person or idea that isn’t yours.", "Stand up publicly for something it costs you a little to support."] } ],
+    week: ["Before your next hard opinion, ask “do you want my honest take?”", "Notice one moment where you were right but the way you said it cost you something."],
+    year: ["Aim your honesty at things people can actually change, and get known for truth that helps.", "Learn timing: practice choosing when and where to say hard things, as well as what to say.", "Build one relationship where someone is just as honest with you, and take it well."],
+    drains: "Spin, office politics and polite lies. Meetings where everyone agrees out loud and disagrees in the hallway. Being asked to soften something until it means nothing.",
+    threats: ["Honesty as a reflex. Not every true thing needs saying right now.", "Groups that admire your bluntness when it’s aimed at others and punish it when it’s aimed at them.", "Being right and alone. You can win the point and lose the people who would have helped you act on it."],
     plus: ["night", "They notice what you’d say, and you say what they noticed."],
     minus: ["threads", "Their smoothing-over looks like dishonesty to you."],
     paths: [
       { name: "Delivery", summit: "Give hard feedback that lands and leaves the relationship stronger.", steps: ["Before your next honest opinion, ask “do you want my take?”", "Lead with one thing that works before the problem.", "In one disagreement, ask a question instead of making your point.", "Give someone hard feedback, then ask how it landed."] },
-      { name: "Asking before telling", summit: "Let someone reach their own conclusion when you can already see it." },
-      { name: "Being wrong in public", summit: "Admit a mistake openly, with no defense attached." } ] },
+      { name: "Asking before telling", summit: "Let someone reach their own conclusion when you can already see it.", steps: ["Next time you can see the answer, ask one question instead of giving it.", "Let a friend talk a problem through to the end before you say anything.", "Ask “what do you think you should do?” before offering your view.", "Watch someone reach a conclusion you saw a week ago, and let it be theirs."] },
+      { name: "Being wrong in public", summit: "Admit a mistake openly, with no defense attached.", steps: ["Say “I was wrong about that” about something small this week.", "Ask someone to point out what you’re missing in your view.", "Change your position in front of a group when you hear a better argument.", "Own a bigger mistake out loud, and skip the explanation of why it made sense."] } ] },
 
   { id: "night", layer: "E", name: "Night", color: "#8590d6", v: { R: -2, P: -1.5, B: 0.5, C: -1 }, sig: ["R", "P"],
     tagline: "You see everything and show very little.",
-    gift: "Observant and strategic, a protector who works from the edges. Nothing gets past you, and the people you guard rarely know how much you did.",
-    shadow: "You watch instead of join, and trust so slowly that people give up waiting.",
+    gift: "You notice what other people miss: who’s uncomfortable, what isn’t being said, where a plan is going to break. You think before you move, and when you do act it’s usually the right move. The people you look out for are often protected in ways they never find out about.",
+    shadow: "You watch instead of joining, and trust so slowly that people give up waiting. You can be part of a group for months and still feel like you’re outside looking in.",
+    variants: [
+      { when: s => s.B > 0.6, text: "The few people you let in get everything. Losing one of them can feel like losing your whole support system." },
+      { when: s => s.I > 0.6, text: "You replay conversations long after they end, looking for what someone really meant." },
+      { when: s => s.G > 0.6, text: "You plan for the worst so thoroughly that you can miss it when things are actually going well." } ],
+    edge: "Your read on people and situations is a real advantage, and it gets far stronger once you share it. People who see what you see and say it at the right moment become the ones everyone relies on.",
+    amps: [
+      { strength: "Nothing gets past you.", name: "Reading the room as a skill", summit: "Use what you notice to make better calls than anyone else in the room.", steps: ["Write down one thing you noticed today that nobody mentioned.", "Share one observation with someone it would help.", "Give a quiet heads-up before a problem you can see coming lands.", "Take a role where judgment and seeing ahead are the job, like strategy, research, security or planning."] },
+      { strength: "You look out for people from the edges.", name: "The quiet guardian", summit: "Be the person a team or family knows is watching their back, because you let them know.", steps: ["Do one thing for someone this week that you’d normally do without them knowing.", "Tell someone you noticed they were struggling.", "Step in early when you see someone getting treated badly.", "Become someone’s mentor or steady backup over a long stretch."] },
+      { strength: "You think before you move.", name: "Strategy you share", summit: "Lead a plan from start to finish, out loud, with people following your thinking.", steps: ["Share your plan for something before you’ve finished making it.", "Explain your reasoning on a decision instead of just making it.", "Offer to plan something for a group: a trip, a project, an event.", "Lead something where your strategy is visible and other people run with it."] } ],
+    week: ["Say one thing in a group conversation that you’d normally keep to yourself.", "Tell one person something you’ve noticed about them that you admire."],
+    year: ["Let two people closer than feels comfortable: tell them more, ask them more, see them more.", "Join one group or community and stay long enough to belong there, beyond observing it.", "Put your read on people and situations where others can see it, in work, writing or a role where judgment counts."],
+    drains: "Forced closeness with people you don’t know yet. Being put on the spot. Rooms that expect you to perform being open.",
+    threats: ["Waiting to be sure. By the time you trust a group fully, the moment to join may have passed.", "Mistaking caution for wisdom. Some of the risks you skip are the ones that would have paid off.", "Carrying everything yourself. Handling it alone works until the one time it doesn’t, and then nobody knows to help."],
     plus: ["light", "They say out loud what you’ve already seen."],
     minus: ["flame", "They push for a reaction you’re not ready to give."],
     paths: [
       { name: "Joining before you’re sure", summit: "Join a group where you know no one, and take part from day one.", steps: ["Say one thing in a group chat you’d normally just read.", "Share an opinion before you’ve heard everyone else’s.", "Accept an invite before you know who’ll be there.", "Join something new and speak up in the first session."] },
-      { name: "Showing your hand", summit: "Tell someone what you actually want, plainly." },
-      { name: "Letting people help", summit: "Ask for help on something that matters, before you’re desperate." } ] },
+      { name: "Showing your hand", summit: "Tell someone what you actually want, plainly.", steps: ["Answer one “what do you want?” question directly this week.", "Tell a friend something you like about them, in plain words.", "Say what you’d pick before the group decides.", "Tell someone close what you want from them, or from your life."] },
+      { name: "Letting people help", summit: "Ask for help on something that matters, before you’re desperate.", steps: ["Accept the next small offer of help, like a ride or a hand carrying something.", "Ask someone’s advice on a real decision.", "Tell a friend about a problem while you’re still in the middle of it.", "Let someone help with something that matters, before it turns into a crisis."] } ] },
 
   { id: "blood", layer: "E", name: "Blood", color: "#e65a70", v: { R: 0, P: 1, B: 2, C: 1.5 }, sig: ["B", "C"],
     tagline: "Your people are your people. Full stop.",
@@ -465,37 +522,69 @@ const POWERS = [
       { when: s => s.G > 0.6, text: "Protecting people can slide into controlling them. You may decide what’s best for someone before they’ve asked." } ],
     edge: "Loyalty like yours is rare, and people build their lives around friends like you. The opening is to aim it on purpose: at the people who give it back, and at new people who haven’t earned it yet but could.",
     week: ["Tell one of your people, in plain words, what they mean to you.", "Notice one relationship where you give far more than you get, and ask for something small back."],
+    amps: [
+      { strength: "You’d go to war for the people you love.", name: "Loyalty on purpose", summit: "Be the person your people know they can count on in the worst moments of their lives.", steps: ["Tell one of your people, in plain words, that you’re in their corner.", "Show up for someone on an ordinary hard day, not only in a crisis.", "Remember a date that matters to someone and mark it.", "Be someone’s steady support through a long, hard stretch."] },
+      { strength: "You defend people when they’re not in the room.", name: "Standing up for people", summit: "Use your protectiveness for someone outside your circle who needs it.", steps: ["Notice who gets talked about unfairly around you.", "Defend someone who isn’t there to defend themselves.", "Back a newcomer or outsider who’s being shut out.", "Stand up for a person or cause beyond your own people."] },
+      { strength: "You remember what matters to the people you love.", name: "Keeping your people together", summit: "Build a tradition that holds your family or friends together for years.", steps: ["Reach out to someone in your circle you haven’t seen in a while.", "Plan something that brings your people together.", "Repeat it, so it becomes something people expect.", "Make it a tradition that would keep going even if you stopped leading it."] } ],
+    year: ["Let your people carry you once, through a hard stretch, a move or a loss.", "Bring one new person all the way into your inner circle.", "Set down one old hurt or one-sided relationship you’ve been carrying out of loyalty."],
     drains: "Disloyalty, even small. People who talk about friends behind their backs. Watching someone you love get treated badly when you can’t step in.",
+    threats: ["One-sided loyalty. People who take your devotion and give little back can hold on to you for years.", "Fights that aren’t yours. Defending your people can pull you into battles they never asked you to fight.", "A closed circle. When your people are everything, losing one of them can shake your whole life."],
     plus: ["stone", "Equally loyal, and their cool head checks your heat."],
     minus: ["wind", "Their lightness reads as not caring."],
     paths: [
       { name: "Letting your people carry you", summit: "Let the people you’d fight for fight for you, during a hard stretch.", steps: ["Accept help the next time it’s offered, without arguing.", "Tell one person about something that’s weighing on you.", "Ask a friend for a favor that actually costs them something.", "Let someone take care of you without paying it back right away."] },
       { name: "Protecting without deciding for them", summit: "Back someone you love in a choice you’d never make yourself.", steps: ["Next time a friend has a problem, ask “do you want help or just to vent?”", "Hold back one piece of advice you’re sure is right.", "Let someone make a small mistake you could have prevented.", "Tell someone you disagree with their choice, then support it anyway."] },
       { when: s => s.R < 0 || s.H < -0.3, name: "Letting people go", summit: "Let a relationship that’s run its course end without it becoming a war.", steps: ["Notice who you keep close out of loyalty rather than joy.", "Let one small slight go without mentioning it.", "Accept that a friend has other close friends.", "Release a relationship that’s been one-sided for a long time."] },
-      { when: s => s.I > 0.6 && s.H < -0.3, name: "Forgiving", summit: "Forgive someone who doesn’t deserve it, for your own sake." },
-      { when: s => s.R < 0, name: "Widening the circle", summit: "Bring someone new into your inner circle." } ] },
+      { when: s => s.I > 0.6 && s.H < -0.3, name: "Forgiving", summit: "Forgive someone who doesn’t deserve it, for your own sake.", steps: ["Name one hurt you’re still carrying, and how long you’ve held it.", "Write down what it’s costing you to keep holding it.", "Let a small grudge go without telling anyone.", "Forgive someone in your own head, whether or not you ever tell them."] },
+      { when: s => s.R < 0, name: "Widening the circle", summit: "Bring someone new into your inner circle.", steps: ["Say yes to a plan with someone outside your usual people.", "Invite someone new into a group plan.", "Spend one-on-one time with someone you’ve kept at arm’s length.", "Share something with a newer friend that you’d normally keep for your inner circle."] } ] },
 
   { id: "threads", layer: "E", name: "Threads", color: "#eba9dc", v: { R: 1, P: -1.5, B: -1.5, C: 1 }, sig: ["B", "P"],
     tagline: "You’re how everyone met.",
-    gift: "The connector. You introduce people, remember who’d get along, and quietly weave groups together.",
-    shadow: "You hold everyone’s threads and hide your own. People-pleasing can stand in for actually being known.",
+    gift: "You’re how everyone met. You remember who would get along, you make the introduction, and whole groups form around connections you quietly made. People feel looked after around you, and every circle you’re part of gets a little warmer because you’re in it.",
+    shadow: "You hold everyone’s threads and hide your own. Keeping people happy can stand in for being known, and you can sit at the center of a dozen friendships with nobody who knows what you need.",
+    variants: [
+      { when: s => s.C > 0.9, text: "Saying no feels like letting someone down, so you say yes and pay for it later." },
+      { when: s => s.I > 0.6, text: "When two of your people fall out, you feel it physically, and you’ll work overtime to fix something that was never yours to fix." },
+      { when: s => s.T > 0.6, text: "You offer help before checking whether you have any left to give." } ],
+    edge: "Networks built on care are rare and powerful. Opportunities, friendships and whole communities run through people like you. Add a few threads that hold you up too, and you can keep weaving for life.",
+    amps: [
+      { strength: "You know who should meet whom.", name: "The connector on purpose", summit: "Build a network or community that people credit with changing their lives.", steps: ["Introduce two people this week who should know each other, and tell them why.", "Follow up on an old introduction to see what came of it.", "Bring together people from different parts of your life for one evening.", "Start a group, a list or an event that exists to connect people."] },
+      { strength: "People feel looked after around you.", name: "Care with a structure", summit: "Turn your care into a role: a team, a community, or work where looking after people is the job.", steps: ["Notice who you naturally check in on, and why.", "Take charge of welcoming new people somewhere you already belong.", "Organize support for someone going through something hard.", "Take on a role built on care and connection, like community work, teaching, hosting or people work."] },
+      { strength: "You can ease tension so people stay together.", name: "Peacemaker with a voice", summit: "Help two sides resolve a real conflict while saying what you actually think.", steps: ["Next time there’s tension, name it gently instead of smoothing it over.", "Share your own view in a disagreement you’re helping with.", "Help two people talk directly instead of passing messages through you.", "Help a group work through a real conflict and come out closer."] } ],
+    week: ["Tell one friend about something you’re struggling with, instead of asking about them.", "Say no to one thing you don’t want to do, and keep the reason to one sentence."],
+    year: ["Build two friendships where you’re known as well as helpful: people who know your problems as well as you know theirs.", "Make room for your own goals with one project that’s about you and nobody else.", "Prune your web. Keep the connections that give back and let the draining ones loosen."],
+    drains: "Being caught between two people you love. Tension nobody will talk about. Being needed by everyone and checked on by nobody.",
+    threats: ["Being useful instead of known. Helping can become the only way you let anyone close.", "People who take and never notice. Your care draws them in, and they’ll use as much as you give.", "Burnout that looks like kindness. Saying yes to everyone slowly leaves nothing for you."],
     plus: ["gravity", "Their depth gives your web an anchor."],
     minus: ["light", "Their bluntness tears the threads you worked hard to tie."],
     paths: [
       { name: "Being the one who’s helped", summit: "Let your people show up for you when things are hard.", steps: ["Accept a compliment without deflecting.", "Let someone else plan the hangout.", "Tell a friend about something you’re struggling with.", "Ask for real help, and don’t rush to repay it."] },
-      { name: "Saying no", summit: "Turn down something people expect from you, without a long excuse." },
-      { name: "Letting a thread snap", summit: "Stop maintaining a connection that only drains you." } ] },
+      { name: "Saying no", summit: "Turn down something people expect from you, without a long excuse.", steps: ["Turn down one small request this week without an excuse.", "Wait a day before saying yes to anything big.", "Skip a plan you’d only go to out of obligation.", "Say no to someone who always gets a yes from you, and let it stand."] },
+      { name: "Letting a thread snap", summit: "Stop maintaining a connection that only drains you.", steps: ["Notice which connections leave you tired every single time.", "Let one of them go a few weeks without your effort and see what happens.", "Stop being the go-between for two people who could talk directly.", "Let a draining friendship fade without stepping in to save it."] } ] },
 
   { id: "stone", layer: "E", name: "Stone", color: "#bfae95", v: { R: -0.5, P: 1, B: 1, C: -2 }, sig: ["C", "B"],
     tagline: "When everything shakes, people lean on you.",
-    gift: "Dependable, blunt and present. You show up, every time, and people build on you because you hold.",
-    shadow: "You can be immovable in conversations too. Feelings, yours included, get treated as weather to wait out.",
+    gift: "You show up, every time. When things fall apart, people lean on you because you don’t shake, and you tell them plainly what to do next. You keep your word and stay through the hard parts, and people build their lives on you because you hold.",
+    shadow: "You can be as immovable in a conversation as you are in a crisis. Feelings, yours included, get treated as weather to wait out, and people can feel shut out even while you’re standing right next to them.",
+    variants: [
+      { when: s => s.G > 0.6, text: "Once you’ve decided how something should go, other views can sound like noise. People stop bringing them to you." },
+      { when: s => s.I > 0.6, text: "You hold it together for everyone and pay for it alone, usually where nobody sees." },
+      { when: s => s.H < -0.5, text: "Change can feel like disloyalty. New ways of doing things meet resistance from you before they get a hearing." } ],
+    edge: "Reliability is rare, and people spend years looking for someone they can count on. Let some softness show and you become what they need most: someone strong they can also be close to.",
+    amps: [
+      { strength: "When everything shakes, people lean on you.", name: "The steady one in a crisis", summit: "Become the person a family, team or community turns to when things go wrong.", steps: ["Think of the last time someone leaned on you, and what you did that helped.", "Check in on someone going through a hard stretch, and follow up a week later.", "When something goes wrong, take charge and tell people the next step clearly.", "Take on a role where steadiness under pressure is the job, like leading, care work or running things."] },
+      { strength: "You keep your word.", name: "Building on trust", summit: "Build something that lasts because people can count on you: a team, a business, a family tradition.", steps: ["Make one promise this week and keep it exactly.", "Take on a commitment that runs for months.", "Become the person who keeps a group’s plans or traditions going.", "Build something that runs on your reliability and outlasts any one season."] },
+      { strength: "You tell people the truth plainly.", name: "Honest backup", summit: "Be the friend people come to for a straight answer, delivered with care.", steps: ["Give your honest view when someone asks, with one reason.", "Ask a friend afterward how your advice landed.", "Pair one hard truth with something you appreciate about them.", "Become someone’s trusted sounding board over a long stretch."] } ],
+    week: ["Name one feeling out loud to someone this week, even a small one.", "Ask someone close how they’re really doing, and wait for the real answer."],
+    year: ["Let two people see you struggling, and let them help you through it.", "Practice changing your mind: find one belief each season that’s worth updating.", "Tell the people you hold what they mean to you, while they’re here."],
+    drains: "Drama for its own sake. People who promise and don’t show. Long talks about feelings with no plan at the end.",
+    threats: ["Being the rock for everyone and having no rock yourself.", "Mistaking stubbornness for strength. Some fights you hold on to are ones you could have let go.", "People who lean without ever asking how you are. Your steadiness can make them forget you’re carrying weight too."],
     plus: ["blood", "Their warmth gets past your walls."],
     minus: ["wind", "You show up. They might not."],
     paths: [
       { name: "Softness", summit: "Tell someone how you feel about them, in plain words.", steps: ["Name one feeling out loud this week, even a small one.", "Ask someone how they’re really doing, and wait for the real answer.", "Tell a friend what they mean to you.", "Share something that hurt you while it still hurts."] },
-      { name: "Bending without breaking", summit: "Change your mind publicly when someone makes a good point." },
-      { name: "Asking for support", summit: "Lean on someone during a hard stretch." } ] },
+      { name: "Bending without breaking", summit: "Change your mind publicly when someone makes a good point.", steps: ["Ask “what am I missing?” the next time you disagree.", "Try someone else’s way of doing something, all the way through.", "Say “good point, I hadn’t thought of that” out loud.", "Let someone talk you out of a plan you were set on."] },
+      { name: "Asking for support", summit: "Lean on someone during a hard stretch.", steps: ["Tell someone you’re tired when you are.", "Accept practical help without arguing.", "Call a friend while you’re struggling, not after it’s over.", "Ask someone to be there for you on a specific hard day."] } ] },
 
   // ===== Forms =====
   { id: "crystal", layer: "F", name: "Crystal", color: "#a6e6ff", v: { T: -2, G: 2, H: -0.5, I: 0.5 }, sig: ["G", "T"],
@@ -508,13 +597,19 @@ const POWERS = [
       { when: s => s.G > 1.1 && s.H < -0.3, text: "When plans change, you don’t bend. You crack, at least inside. Surprises cost you more energy than you let on." } ],
     edge: "The world is short on people who finish things well. Lower the bar for starting, not for finishing, and your output multiplies.",
     week: ["Show something before it feels ready, a draft or a half-built thing, to someone you trust.", "Do one thing purely for fun, something where being good at it doesn’t matter."],
+    amps: [
+      { strength: "You finish things well, and they last.", name: "Craft as a calling", summit: "Build a body of work known for its quality.", steps: ["Pick the one thing you make or do that you’re proudest of.", "Spend an hour a week getting better at it on purpose.", "Show finished work to someone whose judgment you respect.", "Put your name on something public and let it stand for your standard."] },
+      { strength: "You can give chaos a structure.", name: "The system builder", summit: "Build a system, process or tool that makes life easier for a whole group.", steps: ["Notice one mess at home or work that keeps coming back.", "Sketch a simple system that would fix it.", "Try it with one other person and adjust it.", "Roll out a system people keep using after you stop pushing it."] },
+      { strength: "Under pressure, you get sharper.", name: "Clear head in the crunch", summit: "Be the person trusted with the hardest, highest-stakes piece of a project.", steps: ["Think of the last time pressure made you better, and what you did.", "Volunteer for the tricky part of a project.", "Take the lead when a deadline goes sideways.", "Take on a role where precision under pressure is the job."] } ],
+    year: ["Ship something every month, finished to “good enough,” so your work exists outside your head.", "Pick up one thing you’ll never master and keep doing it for the fun of it.", "Say yes to plans you didn’t make, and notice how many of them turn out fine."],
     drains: "Vague instructions. Sloppy work you have to put your name on. People who change the plan at the last minute and call it being spontaneous.",
+    threats: ["The endless polish. The last 10% can eat more time than the first 90.", "Places that punish every mistake. They make your inner critic louder.", "Waiting for perfect conditions. The right time, tools and skill level never arrive all at once."],
     plus: ["tide", "They share your patience but not your rigidity. They move with things and still arrive, which is living proof that a draft can be rough and the result can still be good."],
     minus: ["lightning", "Their speed looks like carelessness to you, and your caution looks like fear to them. You can learn a lot from each other, but working on the same project will test you both."],
     paths: [
       { name: "Shipping imperfect work", summit: "Build a public body of work: imperfect and visible.", steps: ["Show a rough draft to one person you trust.", "Set a “good enough” line before you start, and stop there.", "Post or share something small you made.", "Finish a project with a deadline you can’t move."] },
-      { name: "Play with no goal", summit: "Take up something you’ll never be good at, just for fun." },
-      { name: "Bending when plans change", summit: "Say yes to a plan you didn’t make and can’t control." } ] },
+      { name: "Play with no goal", summit: "Take up something you’ll never be good at, just for fun.", steps: ["Do one thing this week purely for fun, with no way to measure it.", "Try something new and let yourself be bad at it.", "Join a class or group as a total beginner.", "Keep going with it for a few months, for the fun alone."] },
+      { name: "Bending when plans change", summit: "Say yes to a plan you didn’t make and can’t control.", steps: ["When a plan changes, wait ten minutes before reacting.", "Let someone else plan an evening, and don’t ask for the details.", "Say yes to a last-minute plan.", "Go on a day trip or weekend where someone else is in charge of the plan."] } ] },
 
   { id: "lightning", layer: "F", name: "Lightning", color: "#f4ef6e", v: { T: 2, G: -0.5, H: 1.5, I: 1 }, sig: ["T", "H"],
     tagline: "You move first and figure it out on the way down.",
@@ -526,24 +621,43 @@ const POWERS = [
       { when: s => s.P > 0.9, text: "Quiet feels like losing. You may fill silences, and decisions, that didn’t need filling." } ],
     edge: "Your speed is rare and valuable, but it only builds into something when things get finished. Pair your spark with a system, or a partner, that carries the middle.",
     week: ["Pick one unfinished thing and get it to done, even if it’s a smaller version than you planned.", "Next time you feel a strong urge to react, wait an hour before acting on it. Notice what changes."],
+    amps: [
+      { strength: "You start while everyone else is still deciding.", name: "The starter", summit: "Be the person who gets new things off the ground, then hands them to people who love the middle.", steps: ["Start one idea this week within a day of having it.", "Get one other person to join you.", "Take something from idea to first version in a week.", "Launch something real, and hand the running of it to someone who loves that part."] },
+      { strength: "Your energy gets everyone moving.", name: "Momentum for a team", summit: "Lead a group through a fast push that would have stalled without you.", steps: ["Notice when a group is stuck, and suggest one first step.", "Offer to take that first action yourself.", "Run a short sprint: one goal, one week, one team.", "Lead a project where speed decides the outcome."] },
+      { strength: "You’re at your best when something needs doing now.", name: "Thriving in the urgent", summit: "Find work where acting fast under pressure is the job.", steps: ["Write down three moments where acting fast worked out.", "Volunteer for the next urgent problem at work or home.", "Talk to someone whose job runs on quick decisions.", "Pursue a role built on speed, like launches, emergencies, startups or live events."] } ],
+    year: ["Finish more than you start: for every new project, finish or drop an old one.", "Build a system or a partnership that carries the middle of things for you.", "Learn one slow skill this year, and stay with it past the point where it stops being exciting."],
     drains: "Endless discussion about whether to start. Being told to wait with no reason given. Routine with no end date.",
+    threats: ["The next shiny idea. It always looks better than the half-built one in front of you.", "Burning bridges fast. A quick reply or a quick exit can cost more than it saved.", "Places with no structure at all. They feel freeing, and they let everything stay half-done."],
     plus: ["crystal", "They give your sparks a structure to land in. They finish what you start, and you get them out of their head."],
     minus: ["time", "“Let’s wait and see” sounds like never to you. Their patience reads as stalling, and your urgency reads to them as recklessness."],
     paths: [
       { name: "Finishing", summit: "Finish one long project you’d normally abandon in the middle.", steps: ["Finish one small thing you left half-done.", "Before starting something new, finish or deliberately drop one thing.", "Find a partner who loves the middle part, and give them real credit.", "Commit to something that takes months and track it where others can see."] },
-      { name: "The pause before reacting", summit: "Hold a strong reaction for a day, then decide calmly what to do." },
-      { name: "Learning to be bored", summit: "Learn a slow skill where progress stays invisible for weeks." } ] },
+      { name: "The pause before reacting", summit: "Hold a strong reaction for a day, then decide calmly what to do.", steps: ["Notice the moment a strong reaction starts, and name it.", "Wait ten minutes before replying to anything that fired you up.", "Sleep on one decision you’d normally make on the spot.", "Make it a rule for big reactions: write it down, wait, then act."] },
+      { name: "Learning to be bored", summit: "Learn a slow skill where progress stays invisible for weeks.", steps: ["Do one boring task all the way through without switching.", "Pick a slow skill, like an instrument, a language or a sport, and practice ten minutes a day for a week.", "Keep the practice going for a month.", "Notice the first real progress, and keep going past it."] } ] },
 
   { id: "tide", layer: "F", name: "Tide", color: "#62afe8", v: { T: -1.5, G: -1.5, H: 0, I: -0.5 }, sig: ["G", "T"],
     tagline: "Patient, steady, and impossible to stop.",
-    gift: "You adapt without losing direction, and you get there in the end. Change doesn’t rattle you.",
-    shadow: "You go with the current so easily that you can forget to choose where you’re going.",
+    gift: "You adapt without losing direction. When plans change or things go wrong, you adjust and keep moving, and you get there in the end, often after louder people have burned out. People find you easy to work with because you don’t fight the current. You find the way around it.",
+    shadow: "You go with the current so easily that you can forget to choose where you’re going. Years can pass on other people’s plans before you notice you never made your own.",
+    variants: [
+      { when: s => s.C > 0.8, text: "You go along with what others want so they stay happy, and only later realize what you gave up." },
+      { when: s => s.P < -0.6, text: "You keep your opinions quiet for so long that people stop asking for them." },
+      { when: s => s.I < -0.6, text: "Very little rattles you, so you can let problems drift that needed a push." } ],
+    edge: "Patience plus flexibility is a quiet superpower: you outlast people who are faster and louder. Add a direction you chose yourself, and the same steady force carries you somewhere you actually want to go.",
+    amps: [
+      { strength: "Change doesn’t rattle you.", name: "Steady through change", summit: "Be the person who helps a team or family through a big change without anyone losing their footing.", steps: ["Think of how you handled the last big change, and what helped.", "Help someone adjust to a change they’re struggling with.", "Volunteer to help with a transition at work or home.", "Take a role where guiding people through change is the job."] },
+      { strength: "You adapt, and you still get there.", name: "The long, steady push", summit: "Reach a big goal through slow, steady progress over a year or more.", steps: ["Pick one goal that would take a year of steady effort.", "Find the smallest weekly step toward it.", "Keep that step going for a month, adjusting as life changes.", "Reach the goal, and notice how far steady got you."] },
+      { strength: "People find you easy to work with.", name: "The bridge between people", summit: "Use your easygoing nature to help people with very different styles work together.", steps: ["Notice when two people clash and you can see both sides.", "Help one of them understand the other.", "Offer to coordinate a group with very different personalities.", "Lead a team where keeping things flowing is the main job."] } ],
+    week: ["Pick where to eat or what to do the next time someone asks, instead of saying “I’m easy.”", "Write down one thing you want this month, just for you."],
+    year: ["Choose one direction for the year, write it down, and check it every month.", "Practice saying what you want early, before others have decided for you.", "Make a few decisions faster than feels comfortable, and see what happens."],
+    drains: "Rushed decisions forced on you. People who argue for the sake of it. Rigid plans that leave no room to adjust.",
+    threats: ["Drifting on someone else’s current: a partner’s plan, a boss’s plan, a default you never chose.", "Patience that turns into waiting. Some chances only come once.", "People who take your flexibility for granted and always get their way."],
     plus: ["iron", "They give your flow a direction."],
     minus: ["storm", "Their waves keep crashing into your calm."],
     paths: [
       { name: "Setting a direction", summit: "Choose a big goal and say it out loud to someone.", steps: ["Pick where to eat next time instead of saying “I’m easy.”", "Set one goal for this month and write it down.", "Say “no, let’s do it this way” once.", "Make a plan for the year and share it with someone."] },
-      { name: "Saying “no, this way”", summit: "Push back on someone with more power than you." },
-      { name: "Speeding up on purpose", summit: "Make a big decision in a day instead of a month." } ] },
+      { name: "Saying “no, this way”", summit: "Push back on someone with more power than you.", steps: ["Disagree once in a low-stakes conversation.", "Suggest an alternative instead of going along.", "Push back on a friend’s plan when you’d prefer something else.", "Stand by your choice in a group decision when others want something different."] },
+      { name: "Speeding up on purpose", summit: "Make a big decision in a day instead of a month.", steps: ["Make one small decision in under a minute.", "Set a deadline for a decision you’ve been putting off, and meet it.", "Say yes to a good opportunity on the day it comes up.", "Make a real decision in a week that you’d normally spend months on."] } ] },
 
   { id: "storm", layer: "F", name: "Storm", color: "#93a9d6", v: { T: 1, G: 0, H: 1, I: 2 }, sig: ["I", "T"],
     tagline: "You feel everything at full volume, and it moves you.",
@@ -571,25 +685,51 @@ const POWERS = [
 
   { id: "ice", layer: "F", name: "Ice", color: "#d6f2ff", v: { T: -1, G: 1, H: -0.5, I: -2 }, sig: ["I", "G"],
     tagline: "Calm when it counts, controlled when it matters.",
-    gift: "Composure. Under pressure you get cooler and clearer, and other people steady themselves around you.",
-    shadow: "Control can freeze things, your own feelings included. People may read you as distant.",
+    gift: "When things go wrong, you get calmer and clearer. People steady themselves around you because you don’t panic, and you can make good decisions in moments that freeze everyone else. You keep control of yourself, your work and your word.",
+    shadow: "Control can freeze things, your own feelings included. People may read you as distant or hard to reach, even when you care a lot.",
+    variants: [
+      { when: s => s.B > 0.6, text: "The few people close to you know how much you care. Almost nobody else would guess." },
+      { when: s => s.R < -0.6, text: "You can go a long time without letting anyone see how you’re actually doing, and count that as handling it." },
+      { when: s => s.G > 1, text: "When something is out of your control, you work harder to control everything else." } ],
+    edge: "Composure under pressure is one of the rarest traits there is, and people trust it with high stakes. Let a little warmth show and you become what people want most: someone calm they also feel close to.",
+    amps: [
+      { strength: "You get calmer when things go wrong.", name: "Calm in the crisis", summit: "Be the person trusted to lead when the stakes are highest.", steps: ["Think of the last time you stayed calm while others didn’t, and what you did.", "Step in during a small crisis and give clear next steps.", "Volunteer for the high-pressure part of a project.", "Take a role where steadiness under pressure is the job, like emergencies, leadership or high-stakes work."] },
+      { strength: "Other people steady themselves around you.", name: "A steadying presence", summit: "Be someone’s steady support through a hard season of their life.", steps: ["Check in on a friend who seems stressed.", "Sit with someone through something hard without trying to fix it.", "Take one practical thing off the plate of someone who’s overwhelmed.", "Stay steady for someone through a long, hard stretch."] },
+      { strength: "You keep control of your work and your word.", name: "Discipline that builds", summit: "Use your control to master one thing over years.", steps: ["Choose one skill or project you want to master.", "Set a routine for it that you can keep on hard weeks.", "Track your progress for three months.", "Reach a level in it that only steady discipline gets you to."] } ],
+    week: ["Say “that frustrated me” or “I’m excited about this” out loud once this week.", "Hand one small task to someone else and don’t check how they did it."],
+    year: ["Let two people closer: show them how you actually feel, beyond how you’re handling it.", "Practice handing things off, and let them be done differently from how you’d do them.", "Try a few things you can’t plan or control, and notice that you handle them fine."],
+    drains: "Chaos with no plan. People who escalate everything. Being pushed to show feelings before you’re ready.",
+    threats: ["Calm that turns cold. People may stop bringing you their feelings if you never show yours.", "Control as comfort. The tighter you hold things, the harder surprises hit.", "Handling everything alone. Composure can hide how much you’re carrying, even from you."],
     plus: ["bloom", "They share your patience and pull you toward growth."],
     minus: ["storm", "Chaos you can’t contain."],
     paths: [
       { name: "Thawing", summit: "Let someone see you upset without fixing it first.", steps: ["Say “that frustrated me” once this week.", "Tell a friend you’re excited about something, out loud.", "Let a feeling show on your face in a conversation.", "Talk about something that hurt while it still hurts."] },
-      { name: "Loosening control", summit: "Hand off something important and don’t check on it." },
-      { name: "Trying what you can’t plan", summit: "Say yes to a trip or plan with no plan at all." } ] },
+      { name: "Loosening control", summit: "Hand off something important and don’t check on it.", steps: ["Let someone else make one decision for you this week.", "Hand off a task and only look at the result, not the process.", "Let a plan change without stepping in.", "Hand a whole project to someone and let them run it their way."] },
+      { name: "Trying what you can’t plan", summit: "Say yes to a trip or plan with no plan at all.", steps: ["Say yes to one last-minute invite.", "Spend an afternoon with no plan.", "Try something new where you can’t prepare in advance.", "Take a day trip with no plan beyond where to start."] } ] },
 
   { id: "bloom", layer: "F", name: "Bloom", color: "#93d998", v: { T: -1.5, G: 0.5, H: 1.5, I: -0.5 }, sig: ["H", "T"],
     tagline: "You grow things slowly, and they become beautiful.",
-    gift: "Patient transformation of skills, people and projects. You see what something could become and you tend it until it does.",
-    shadow: "You wait for the perfect season. Some things never get planted.",
+    gift: "You see what something could become, whether it’s a skill, a person or a project, and you tend it until it gets there. You don’t need quick results to keep going, so the things you grow end up deeper and better than most. People grow around you because you believe in where they’re headed.",
+    shadow: "You wait for the perfect season. You prepare for something so long that it never gets planted, and some of your best ideas are still waiting for the right time.",
+    variants: [
+      { when: s => s.C > 0.8, text: "You pour so much into growing other people that your own projects get whatever energy is left." },
+      { when: s => s.I > 0.6, text: "When something you’ve tended for a long time fails, it can feel like a verdict on you, beyond the project." },
+      { when: s => s.G > 0.6, text: "You want things to grow the right way, and you struggle when they grow in a direction you didn’t plan." } ],
+    edge: "Patient growth is how most things worth having get built, and most people give up too early. Start a little sooner and prune a little harder, and your patience turns into a lifetime of things that actually flourished.",
+    amps: [
+      { strength: "You see what something could become.", name: "Spotting potential", summit: "Help a person or project become something nobody else saw in them.", steps: ["Notice one person or idea around you with more potential than they realize.", "Tell them what you see, specifically.", "Offer to help with one concrete step.", "Mentor someone or back a project over a long stretch until it flourishes."] },
+      { strength: "You tend things until they grow.", name: "The long project", summit: "Build one thing over several years that couldn’t have been built fast.", steps: ["Choose one project worth years of your time.", "Set a small weekly habit that feeds it.", "Keep a record of how it grows.", "Reach the point where it’s grown into something people notice."] },
+      { strength: "People grow around you.", name: "Growing a team or community", summit: "Build a group where people get better because you’re there.", steps: ["Think of who has grown with your help, and how.", "Offer to teach one skill you know well.", "Run something regular where people learn or improve.", "Lead a team, class or community known for helping people grow."] } ],
+    week: ["Pick one thing you’ve been preparing to start, and take the very first step.", "Spend an hour on your own growth, the way you’d spend it on someone else’s."],
+    year: ["Start two things before you feel ready, and let them grow from rough beginnings.", "Prune once a season: drop what’s stopped growing so the rest gets your energy.", "Put as much into your own growth as you put into other people’s."],
+    drains: "Pressure for instant results. People who give up on things too early. Being rushed through something that needs time.",
+    threats: ["Preparation that never ends. Research and planning can feel like progress while nothing gets planted.", "Projects kept alive on hope. Things that stopped growing years ago still take your water.", "Giving all your patience to others. You can help everyone around you flourish while your own plans wait."],
     plus: ["lightning", "A spark to start what you’ll grow."],
     minus: ["iron", "They try to force what needs time."],
     paths: [
       { name: "Starting before it’s time", summit: "Launch something before you feel ready.", steps: ["Start one thing you’ve been “preparing” for.", "Set a start date and tell someone.", "Share an early version and ask for input.", "Begin the big thing with a rough plan instead of a perfect one."] },
-      { name: "Pruning", summit: "End a project you love that isn’t working." },
-      { name: "Growing yourself", summit: "Invest in your own growth the way you invest in others’." } ] },
+      { name: "Pruning", summit: "End a project you love that isn’t working.", steps: ["List the projects and commitments you’re keeping alive.", "Pick one that’s been stuck for months and decide its future.", "Drop one small thing that isn’t growing.", "Stop putting time into something you care about that has stalled for good."] },
+      { name: "Growing yourself", summit: "Invest in your own growth the way you invest in others’.", steps: ["Write down one thing you want to get better at, just for you.", "Spend an hour on it this week.", "Ask someone for honest feedback on your own work or progress.", "Commit to a course, a coach or a plan that’s only about your growth."] } ] },
 
   { id: "iron", layer: "F", name: "Iron", color: "#d08f6d", v: { T: 1, G: 2, H: 0, I: 1.5 }, sig: ["G", "I"],
     tagline: "You decide, then you make it so.",
@@ -601,7 +741,13 @@ const POWERS = [
       { when: s => s.P > 0.6, text: "You’d rather do it yourself than watch someone do it slower, so you end up carrying everything." } ],
     edge: "You have the rarest part: the will to finish. Add rest and other people and your output goes up, not down. Iron that never cools cracks.",
     week: ["Pick a time to stop working one evening this week, and stop even if you’re mid-task.", "Hand one task to someone else and let them do it their way."],
+    amps: [
+      { strength: "You decide, then you make it happen.", name: "Building the big thing", summit: "Build something big that only exists because you pushed it through.", steps: ["Write down the one big thing you’d build if you knew it would work.", "Take the first concrete step this week.", "Bring in one person whose strengths cover your gaps.", "Build it to the point where it runs and grows."] },
+      { strength: "When things get hard, you push harder.", name: "Leading through the hard part", summit: "Lead a team through a hard stretch and bring everyone out the other side.", steps: ["Think of the last time you pushed through something others gave up on.", "Take the lead on a stalled project.", "Set a clear goal for a group and keep them moving toward it.", "Lead people through a tough stretch and keep them with you the whole way."] },
+      { strength: "You hold a high bar.", name: "Raising the standard", summit: "Raise the bar for a whole team by how you work and how you teach.", steps: ["Pick one standard you hold that others around you don’t.", "Show someone how you do it, step by step.", "Give someone honest, useful feedback on their work.", "Help a team reach a standard they didn’t think they could."] } ],
+    year: ["Build rest into your year the way you build in work: days off, a real holiday, evenings that end.", "Let other people decide more: hand off a few real calls and back what they choose.", "Drop at least one big thing that isn’t worth finishing, on purpose."],
     drains: "Indecision. Meetings that end without a decision. People who say they’ll do something and don’t.",
+    threats: ["Burnout. Your will to push can outlast your body’s ability to keep up.", "People who only say yes to you. When nobody pushes back, your blind spots grow.", "Finishing the wrong thing. Momentum can carry you to the end of a plan that stopped making sense."],
     plus: ["ice", "They share your structure and cool your heat."],
     minus: ["quicksilver", "They keep changing the plan."],
     paths: [
@@ -611,36 +757,75 @@ const POWERS = [
 
   { id: "time", layer: "F", name: "Time", color: "#dcbd7e", v: { T: -2, G: 0, H: -2, I: -1 }, sig: ["H", "T"],
     tagline: "You take the long view, and you’re usually right.",
-    gift: "Patience and perspective. You know what will matter in a year, and you keep what deserves keeping.",
-    shadow: "You live in the past or the future, rarely now. Change can feel like loss.",
+    gift: "You take the long view. You know what will still matter in a year, and you rarely get swept up in what won’t. You keep what deserves keeping, like the friendships, traditions and ways of doing things that hold up, and people trust your judgment because it’s rarely rushed.",
+    shadow: "You live in the past or the future, rarely in the present. Change can feel like loss, so you can hold on to how things were long after they stopped working.",
+    variants: [
+      { when: s => s.B > 0.6, text: "Endings hit you harder than most. A friend moving away or a place changing can stay with you for years." },
+      { when: s => s.G > 0.6, text: "You plan so far ahead that today becomes a step toward something, instead of a day you actually live." },
+      { when: s => s.I > 0.4, text: "You replay past decisions and conversations, wondering what would have happened if you’d done it differently." } ],
+    edge: "Long-term thinking is rare, and it compounds: people who plan well and keep what’s good end up far ahead. Add a little more willingness to act now, and your patience turns into a life with both roots and new growth.",
+    amps: [
+      { strength: "You know what will still matter in a year.", name: "Long-term judgment", summit: "Become the person people trust with the decisions that matter for years.", steps: ["Think of a decision someone around you is facing, and write down what matters in the long run.", "Share your long view with them, kindly.", "Help a group plan something that runs over years.", "Take a role where long-term judgment is the job, like planning, advising or looking after something that has to last."] },
+      { strength: "You keep what deserves keeping.", name: "Keeper of traditions", summit: "Keep alive a tradition, a family history or a craft that would otherwise be lost.", steps: ["Pick one tradition, story or skill you value.", "Write it down or record it.", "Share it with someone younger or newer.", "Pass it on so it will outlast you."] },
+      { strength: "You’re patient where other people rush.", name: "Patience that compounds", summit: "Build something over years, like savings, a skill or a body of work, that only patience could build.", steps: ["Choose one thing that grows with time.", "Set a small, steady habit for it.", "Check your progress every few months.", "Reach a milestone that only years of patience could get you to."] } ],
+    week: ["Do one thing this week with your full attention: no planning ahead, no looking back.", "Try one small new thing you’d normally skip, like a new route, a new dish or a new place."],
+    year: ["Practice being present: one day a week with no planning and no looking back.", "Change one big thing you’ve kept the same for years, and give the new version a fair chance.", "Make your big decisions faster this year, with enough information instead of all of it."],
+    drains: "Change for its own sake. Rushed decisions. People who throw away what works because something new came along.",
+    threats: ["Missing the present. Today can slip by while you plan or remember.", "Holding on to what’s gone. Some places, people and ways of doing things have already moved on.", "Waiting for certainty. By the time you’re sure, the chance may have passed."],
     plus: ["bloom", "Equally patient, and always pulling toward the future."],
     minus: ["lightning", "All motion, no memory."],
     paths: [
       { name: "Being present", summit: "Spend a full day without planning ahead or looking back.", steps: ["Notice how often you think about the past or future in one day.", "Do one thing this week with your full attention.", "Leave your phone behind for an outing.", "Spend a day doing what you want with no plan."] },
-      { name: "Saying yes to the new", summit: "Change something big you’ve kept the same for years." },
-      { name: "Acting before you’re certain", summit: "Make a decision with only 70% of the information." } ] },
+      { name: "Saying yes to the new", summit: "Change something big you’ve kept the same for years.", steps: ["Try one new food, place or route this week.", "Say yes to something you’d normally turn down because it’s unfamiliar.", "Change one small routine you’ve kept for years.", "Try a new hobby, group or way of working for a month."] },
+      { name: "Acting before you’re certain", summit: "Make a decision with only 70% of the information.", steps: ["Make one small decision without researching it.", "Set a deadline for a decision you’ve been putting off.", "Say yes to an opportunity before you’ve fully thought it through.", "Make a bigger decision on incomplete information, and adjust as you go."] } ] },
 
   { id: "void", layer: "F", name: "Void", color: "#9488c4", v: { T: 0, G: -1, H: 1, I: -2 }, sig: ["I", "G"],
     tagline: "You’re calm in the face of the unknown.",
-    gift: "Open, unshakeable, and curious about the big questions. Crisis doesn’t scare you because you’ve already pictured the worst.",
-    shadow: "Detachment. You can float above your own life instead of living in it.",
+    gift: "You stay calm when things are uncertain. Big questions interest you instead of scaring you, and in a crisis you’re clear-headed because you’ve already pictured the worst and made peace with it. People bring you their panic and leave calmer.",
+    shadow: "You can float above your own life instead of living in it. Because nothing grips you very hard, it’s easy to let years pass without committing to anything concrete.",
+    variants: [
+      { when: s => s.R < -0.6, text: "You can go quiet for long stretches without anyone noticing, including you." },
+      { when: s => s.H > 0.6, text: "You move on to the next idea or place before anything has time to matter." },
+      { when: s => s.C < -0.6, text: "You can seem detached when people need you to feel something with them." } ],
+    edge: "Calm in the face of the unknown is rare and valuable: people need someone who won’t flinch. Tie that calm to one thing you care about, and you get an unshakeable mind and a life that means something to you.",
+    amps: [
+      { strength: "You stay calm when things are uncertain.", name: "Calm for others", summit: "Be the person people turn to when the future is uncertain.", steps: ["Think of the last time someone came to you panicking, and what helped.", "Check in on someone facing a big unknown.", "Help a friend think through their worst case calmly.", "Take a role where calm in uncertainty is the job, like crisis work, care or leading through change."] },
+      { strength: "Big questions interest you.", name: "Curiosity into work", summit: "Turn your curiosity about the big questions into something you make or share.", steps: ["Write down the question you think about most.", "Read or listen to one deep take on it.", "Share your own thinking on it with someone.", "Make something about it: writing, a talk, a project."] },
+      { strength: "You’ve made peace with the worst case.", name: "Brave choices", summit: "Make a big, bold choice that others would be too afraid to make.", steps: ["Write down a choice you’d make if fear weren’t a factor.", "Picture the worst case, and what you’d do if it happened.", "Take one real step toward that choice.", "Make the choice, and stay with it."] } ],
+    week: ["Tell someone one thing you care about, and why.", "Pick one small thing to do every day this week, and do it."],
+    year: ["Commit to one thing for the whole year: a person, a project or a place.", "Make your care visible: tell people what matters to you, and act on it.", "Build a simple routine that holds the things you care about, so they stop slipping."],
+    drains: "Drama and panic over small things. Being pushed to feel more than you do. Rigid routines imposed by someone else.",
+    threats: ["Floating. Years can pass without anything concrete to show for them.", "Calm that looks like not caring. People may stop bringing you the things that matter to them.", "Endless options. Keeping every door open means never walking through one."],
     plus: ["bloom", "They share your openness and give it roots."],
     minus: ["storm", "Too much weather in your quiet."],
     paths: [
       { name: "Committing to something concrete", summit: "Commit to one thing for a full year.", steps: ["Do one small thing every day for a week.", "Join something with a regular schedule.", "Make a promise to someone and keep it.", "Choose one direction and say no to the others."] },
-      { name: "Caring out loud", summit: "Tell people what you care about, and why." },
-      { name: "Building a routine", summit: "Have a daily routine you actually keep." } ] },
+      { name: "Caring out loud", summit: "Tell people what you care about, and why.", steps: ["Tell someone one thing you like about them.", "Share an opinion on something that matters to you.", "Tell a friend why something matters to you, beyond saying that it does.", "Stand up for something you care about in front of others."] },
+      { name: "Building a routine", summit: "Have a daily routine you actually keep.", steps: ["Pick one small daily habit and do it for a week.", "Set a regular time for one thing that matters to you.", "Keep that routine for a month, including off days.", "Add a second habit and keep both going for three months."] } ] },
 
   { id: "quicksilver", layer: "F", name: "Quicksilver", color: "#d3dae6", v: { T: 1, G: -2, H: 1, I: 0 }, sig: ["G", "H"],
     tagline: "Change the plan? You were already improvising.",
-    gift: "Adaptable and quick. You thrive in chaos and can make almost anything work.",
-    shadow: "No foundation. You shift with every situation and struggle to build anything that lasts.",
+    gift: "You can make almost anything work. When plans fall apart you’re already improvising, and you’re at your best in exactly the situations that throw other people. You pick things up fast, switch roles easily, and find a way through where others see a wall.",
+    shadow: "You shift with every situation, so it’s hard to build anything that lasts. Habits, plans and projects tend to dissolve once they become routine.",
+    variants: [
+      { when: s => s.T > 0.6, text: "You change course so fast that the people around you can’t keep up, and sometimes neither can your commitments." },
+      { when: s => s.B < -0.4, text: "You adapt to every group so well that each one sees a different version of you." },
+      { when: s => s.I > 0.6, text: "Boredom can feel almost unbearable, and you leave before things get good again." } ],
+    edge: "Adaptability is a huge advantage in a world that keeps changing. Add a foundation, a few habits and one thing you stick with, and your quickness builds into something instead of resetting every time.",
+    amps: [
+      { strength: "You’re at your best when plans fall apart.", name: "The fixer", summit: "Be the person a team calls when things go sideways.", steps: ["Think of the last time you saved a plan that fell apart, and what you did.", "Volunteer to handle the next thing that goes wrong.", "Help a group recover from a real setback.", "Take a role where improvising under pressure is the job, like live events, startups, operations or emergencies."] },
+      { strength: "You pick things up fast.", name: "The fast learner", summit: "Get good at something new faster than anyone expects, and put it to use.", steps: ["Pick one new skill you’ve been curious about.", "Learn the basics this week.", "Use it on a real project.", "Become the go-to person for it somewhere."] },
+      { strength: "You find a way through where others see a wall.", name: "Creative problem solving", summit: "Solve a problem others gave up on, with an approach nobody tried.", steps: ["Write down a problem around you that everyone has accepted.", "Come up with three unusual ways to solve it.", "Try one of them in a small way.", "Solve it, and show people how."] } ],
+    week: ["Pick one habit and keep it every day this week.", "Plan one day in advance and follow the plan."],
+    year: ["Build one foundation, like a habit, a skill or a project, and keep it all year.", "Stay with one thing past the boring middle, and see what’s on the other side.", "Make a simple plan each season, and let yourself improvise inside it."],
+    drains: "Rigid rules with no reason behind them. Long stretches of the same thing. People who insist it has to be done the way it’s always been done.",
+    threats: ["Constant reinvention. Starting over can feel like growth while nothing builds.", "Places with no structure. They let you improvise forever and finish nothing.", "Becoming whoever each room wants. Adapting to everyone can leave you unsure who you are."],
     plus: ["iron", "They give your improvising a backbone."],
     minus: ["time", "Tradition for its own sake feels like a cage."],
     paths: [
       { name: "Building a foundation", summit: "Build something that only works because you stuck with it.", steps: ["Keep one habit for two weeks straight.", "Finish one thing past the point where it stopped being fun.", "Plan one week in advance and follow it.", "Commit to a skill for six months and track your progress."] },
-      { name: "Sticking with one thing", summit: "Stay with one project, job or place through the boring middle." },
-      { name: "Planning ahead", summit: "Make a plan for the next year and follow it." } ] },
+      { name: "Sticking with one thing", summit: "Stay with one project, job or place through the boring middle.", steps: ["Notice the moment something starts to bore you.", "Keep going one week past that point.", "Find one thing that makes the dull part easier, like music, a partner or a reward.", "Stay with one project, habit or role for six months."] },
+      { name: "Planning ahead", summit: "Make a plan for the next year and follow it.", steps: ["Write a simple plan for tomorrow, tonight.", "Plan your week on Sunday and check it midweek.", "Plan one trip or project in detail before starting it.", "Make a plan for the next three months and follow it."] } ] },
 ];
 const POWER = Object.fromEntries(POWERS.map(p => [p.id, p]));
 
@@ -667,6 +852,208 @@ const PATTERNS = {
   quicksilver: ["You switch to something new before anything has time to take root.", "You leave things as soon as they get boring.", "You improvise everything instead of planning ahead."],
 };
 for (const p of POWERS) (PATTERNS[p.id] || []).forEach((t, k) => { if (p.paths[k]) p.paths[k].pattern = t; });
+
+// The combined power for each Element × Form pair, keyed "elementId:formId". Names are in design/combos.md.
+const COMBOS = {
+  // ----- Gravity -----
+  "gravity:crystal": { name: "Geode", tagline: "Plain on the outside. Inside, years of careful work.",
+    blend: "From the outside you look quiet and ordinary, and the people who get close find something built with real care. Your Gravity side keeps a few people for life. Your Crystal side gives everything you make that same patience. Together they make you deeply reliable and very hard to see. You wait for people to come to you, and you hold your work back until it’s perfect, so your friendships and your best ideas can both wait years to be found. Open up a little earlier." },
+  "gravity:lightning": { name: "Pulsar", tagline: "Quiet for long stretches, then a burst everyone feels.",
+    blend: "You spend most of your time steady and in the background, the person people confide in. Then something sparks and you move faster than anyone expected. Your Gravity side gives you deep roots with a few people. Your Lightning side gives you sudden bursts of action. People who only know one side are surprised by the other. The risk is that your bursts happen alone, without the people who’d gladly help. Bring your inner circle into the spark, and your energy lands somewhere it’s held." },
+  "gravity:tide": { name: "Moon", tagline: "You don’t push. You pull, slowly, and everything moves.",
+    blend: "You never push. You pull, slowly and constantly, and over time the people and plans around you drift toward you. Your Gravity side keeps people close for years. Your Tide side adapts to whatever happens and still gets there in the end. Together they make you calm, patient and very hard to rattle. The risk is that you never say out loud where you want to go, so you end up circling other people’s plans. Choose a direction, and your pull will take you there." },
+  "gravity:storm": { name: "Maelstrom", tagline: "Calm on the surface, with a deep current pulling underneath.",
+    blend: "People come to you because you seem steady, and underneath you feel everything at full strength. Your Gravity side draws people in and holds them for years. Your Storm side means their troubles, and your own moods, churn hard inside you. When you’re up, your pull is magnetic. When you’re down, you can drag your closest people under without saying a word. Give your storms somewhere to go outside your relationships, like movement, making things or a reset routine, so your pull stays warm." },
+  "gravity:ice": { name: "Iceberg", tagline: "What people see is a fraction of what’s there.",
+    blend: "Most people see someone calm and composed who doesn’t need much. Underneath sits a lifetime of loyalty and feeling that only a few people ever get to see. Your Gravity side keeps people for decades. Your Ice side keeps your reactions under control. Together they make you the person everyone trusts in a crisis and almost nobody fully knows. The risk is that the people you love never find out how much they matter to you. Let more of what’s under the surface show." },
+  "gravity:bloom": { name: "Grove", tagline: "You grow slowly, and people shelter under you for years.",
+    blend: "You tend people and projects the same way: patiently, over years, until they’re strong enough to stand alone. Your Gravity side means people settle near you and stay. Your Bloom side means you see what they could become and help them get there. People often look back and realize you were where they grew up. The risk is that you give all that patience to everyone else and keep waiting for the right time for yourself. Plant something of your own this year." },
+  "gravity:iron": { name: "Core", tagline: "Everything holds together because you do.",
+    blend: "You’re the center people build around, and you hold it with force. Your Gravity side gives you a few deep relationships you would never abandon. Your Iron side decides what needs doing and pushes until it’s done. Together they make you the person a family or team quietly runs on. The risk is that you carry all of it, the people and the work, without ever saying when it gets heavy. Rest, and let your people take some of the weight. A core that never cools cracks." },
+  "gravity:time": { name: "Orbit", tagline: "You keep your people close, and you keep them for life.",
+    blend: "Your relationships run on long cycles. Friends come back to you year after year, and you remember everything that happened in between. Your Gravity side keeps people near. Your Time side keeps the traditions and the history that hold them there. Together they make you the one who remembers a birthday from ten years ago. The risk is that you wait for people to come back around instead of reaching out, and some orbits quietly drift away. Make the first move more often than feels natural." },
+  "gravity:void": { name: "Singularity", tagline: "Calm, deep, and harder to reach than you seem.",
+    blend: "People are drawn to you because you seem unshakeable, and they tell you things they’d tell nobody else. Your Gravity side pulls people close. Your Void side stays calm and a little apart, even with them. Together they make you a perfect listener and a hard person to know. The risk is that everything goes in and very little comes out, so even your closest people can’t tell what you need. Let a few of them see what sits at the center." },
+  "gravity:quicksilver": { name: "Mercury", tagline: "You hold your people close and keep everything else moving.",
+    blend: "Your relationships are deep and steady, and almost everything else in your life keeps changing. Your Gravity side keeps a few people for years. Your Quicksilver side adapts, improvises and switches plans without much thought. Your people become the fixed point that lets you move so freely. The risk is that you lean on them for all your stability and build none of your own. Add one habit or project that stays put, so your people aren’t the only thing holding you steady." },
+
+  // ----- Sound -----
+  "sound:crystal": { name: "Resonance", tagline: "You hear what’s wrong, and you know exactly how to fix it.",
+    blend: "You pick up the feeling in a room before anyone names it, and you have the patience to work out exactly what would help. Your Sound side senses it. Your Crystal side shapes it into something precise: the right word, a careful plan, a finished piece of work. Together they make your care unusually exact. The risk is that you hold your read back until it’s perfect, so you notice everything and say very little. Say what you hear while it can still help, and polish it afterward." },
+  "sound:lightning": { name: "Thunder", tagline: "Quiet until it isn’t, and then everyone hears it.",
+    blend: "Most of the time you’re tuned in, quietly reading everyone around you. Then a feeling builds past what you can hold, and it comes out fast and loud. Your Sound side absorbs the room. Your Lightning side acts before you’ve thought it through. Together they make you perceptive and sudden, and people rarely see the second part coming. The risk is that you stay quiet about small things until they come out as a crash. Speak up earlier and smaller, and people will hear what you knew all along." },
+  "sound:tide": { name: "Cadence", tagline: "You move with people so smoothly they barely notice you adjusting.",
+    blend: "You read how people feel and adjust to them almost without trying. Your Sound side picks up every shift in mood. Your Tide side goes with the flow and keeps things moving. Together they make you easy to be around, and people relax near you without knowing why. The risk is that you’ve adjusted for so long that you no longer know what rhythm you’d pick for yourself. Set the pace once in a while, and notice how willing people are to follow it." },
+  "sound:storm": { name: "Crescendo", tagline: "You feel the whole room, and then you feel it louder.",
+    blend: "You pick up on what everyone around you feels, and then you feel it at full volume. Your Sound side takes in every mood. Your Storm side turns up whatever comes in. On good days that makes you deeply moving to be around: you understand people, and you care hard. On bad days a tense room becomes a tense week. Ask “is this mine?” before you let a feeling build, and save your intensity for the things that are actually yours." },
+  "sound:ice": { name: "Hush", tagline: "You hear everything, and you show almost none of it.",
+    blend: "You sense what people feel with real precision, and you keep your own reactions so contained that people rarely know. Your Sound side picks up everything. Your Ice side keeps it under control. Together they make you a calm, perceptive presence people trust in hard moments. The risk is that you absorb other people’s moods and work through them in silence, so nobody knows what it costs you. Say some of it out loud. People can handle more of you than you think." },
+  "sound:bloom": { name: "Birdsong", tagline: "You notice what people need, and you help them grow into it.",
+    blend: "You hear what people are really feeling, and you have the patience to help them grow past it. Your Sound side reads people. Your Bloom side tends them over time. Together they make you the kind of friend, teacher or mentor people still thank years later. The risk is that you’re so tuned to other people’s growth that your own needs go unspoken and your own projects keep waiting. Say what you want, and give your own growth the same patience you give everyone else’s." },
+  "sound:iron": { name: "Bell", tagline: "You hear what’s wrong, and you won’t stop until it’s fixed.",
+    blend: "You notice how people feel, and then you act on it with real force. Your Sound side picks up who’s struggling. Your Iron side decides what to do and does it. Together they make you protective and driven, the person who fixes problems other people only sense. The risk is that you decide what someone needs and push it through before asking them. Check your read out loud first. Your instincts are usually right, and asking is what gets people on board." },
+  "sound:time": { name: "Refrain", tagline: "You remember how everyone felt, and you keep coming back to it.",
+    blend: "You sense what people feel, and you hold on to it for years. Your Sound side picks up the emotional details. Your Time side remembers them long after everyone else has forgotten. That makes you thoughtful in ways people notice: the right message on a hard anniversary, the old hurt you never repeat. The risk is replaying old moments, yours and other people’s, instead of living the one you’re in. Let some of the old songs finish, and listen to what’s playing now." },
+  "sound:void": { name: "Whisper", tagline: "You hear everything, and you speak only when it counts.",
+    blend: "You pick up on feelings quietly and stay calm about them. Your Sound side senses what’s going on underneath. Your Void side doesn’t get swept up in it. Together they make you a rare kind of listener, deeply perceptive and steady at the same time. People leave conversations with you feeling clearer. The risk is that you stay so quiet and so calm that nobody knows what you care about. Let a few people hear what you think, and why it matters to you." },
+  "sound:quicksilver": { name: "Riff", tagline: "You read the room and improvise to fit it.",
+    blend: "You sense the mood and adjust on the spot, like a musician picking up a tune they’ve never heard. Your Sound side reads people. Your Quicksilver side improvises. Together they make almost any situation feel easier, and people love having you around when things are unpredictable. The risk is that you change to fit every room and lose track of what you’d play on your own. Keep one thing steady that’s just yours, and keep coming back to it." },
+
+  // ----- Flame -----
+  "flame:crystal": { name: "Lantern", tagline: "You bring warmth, and you bring it with care.",
+    blend: "You light up rooms, and you do it on purpose. Your Flame side starts things socially and makes people feel welcome. Your Crystal side plans, polishes and wants it done right. You’re the host whose nights are warm and also flawless. The risk is that your standard drains the fun out of things you’re meant to enjoy, and you wear yourself out making everything perfect for everyone. Let some nights be rough around the edges. People come for you, and they barely notice the details." },
+  "flame:lightning": { name: "Firework", tagline: "You go up fast, and everyone looks.",
+    blend: "You walk in, you light up the room, and you’ve started three plans before anyone else has taken their coat off. Your Flame side brings the warmth. Your Lightning side brings the speed. People love the burst, and it’s often how good things begin. The risk is that the burst is all there is: lots of starts, lots of new people, and few things that last past the first month. Pick one person and one project, and stay through the quiet that comes after." },
+  "flame:tide": { name: "Hearth", tagline: "Warm, easy, and the place everyone ends up.",
+    blend: "You bring warmth without pressure. Your Flame side makes people feel wanted. Your Tide side goes with the flow and adapts to whoever shows up. Together they make you the easy, welcoming center groups gather around, and nights with you tend to run long. The risk is that you go along with whatever the group wants and lose track of what you want yourself. Pick the plan sometimes, and say so plainly. People will still gather around your fire, whatever you choose." },
+  "flame:storm": { name: "Wildfire", tagline: "Warm, loud, and spreading fast.",
+    blend: "You bring huge energy to people and feel everything at full blast. Your Flame side lights up rooms. Your Storm side means the highs and lows hit hard. On good days you’re the best person in the room: warm, alive, magnetic. On bad days the same intensity can spread through your friendships before you notice it. Learn the signs that a storm is coming, and give it somewhere to burn that isn’t the people you love. Your warmth is too good to scorch anyone with." },
+  "flame:ice": { name: "Aurora", tagline: "Bright and beautiful, and somehow out of reach.",
+    blend: "You light up a room, and people still feel they haven’t quite reached you. Your Flame side is warm, outgoing and easy to notice. Your Ice side keeps your real feelings controlled and private. Together they make you charming and composed, the person everyone likes and few really know. The risk is that the warmth stays on the surface, so people get the performance and miss the person. Let a few people see what you feel when you’re not lighting up the room." },
+  "flame:bloom": { name: "Sunflower", tagline: "You turn toward people, and they grow toward you.",
+    blend: "You’re warm with people and patient with how they grow. Your Flame side brings people in and makes them feel wanted. Your Bloom side sees what they could become. Together they make you the person who spots someone at the edge, invites them in, and is still there years later when they’ve flourished. The risk is that you give all your sun away and save none for your own plans. Turn some of that warmth toward your own growth too." },
+  "flame:iron": { name: "Forge", tagline: "Hot, driven, and you make things happen.",
+    blend: "You bring heat to people and force to plans. Your Flame side rallies everyone. Your Iron side decides and drives. Together they make you the person who gets a group fired up and then makes sure the thing actually happens. The risk is that you push people as hard as you push yourself, and they burn out before you notice. Ask what people want before you start hammering. Your fire works best when it warms people as well as shaping the work." },
+  "flame:time": { name: "Torch", tagline: "You carry the warmth forward, year after year.",
+    blend: "You’re warm with people, and you keep that warmth going across years. Your Flame side brings people together. Your Time side keeps traditions alive and remembers what matters. Together they make you the one who keeps the yearly trip going and remembers how every friendship started. The risk is that you hold on to the old warmth so tightly that new people and new ways of doing things struggle to get in. Hand the torch to someone new once in a while." },
+  "flame:void": { name: "Star", tagline: "Bright from far away, calm up close.",
+    blend: "People see you shining from across the room, and up close you’re calmer and more distant than they expected. Your Flame side is warm and visible. Your Void side stays unshaken and a little detached. Together they make you magnetic and hard to pin down. The risk is that people admire you from a distance and never get close enough to matter, or to know what matters to you. Let your warmth reach a few people up close, and let them reach you too." },
+  "flame:quicksilver": { name: "Wisp", tagline: "There, glowing, and then somewhere else.",
+    blend: "You light up every room you pass through, and then you’re on to the next one. Your Flame side brings warmth and energy. Your Quicksilver side improvises and keeps moving. Together they make you a joy to run into and very hard to keep. The risk is that your light never stays anywhere long enough to really warm anyone, including you. Pick a few people and a few places and keep coming back to them. They’ve probably been hoping you would." },
+
+  // ----- Wind -----
+  "wind:crystal": { name: "Chime", tagline: "Light with people, precise with your work.",
+    blend: "You move easily through groups and keep things light, and when it comes to your work you’re careful and exact. Your Wind side belongs anywhere. Your Crystal side builds things that last. That split can be your biggest asset: relaxed with people, serious about craft. The risk is that your work gets all the depth and your people only get the lightness. Bring a little of that patience into one or two friendships, and they’ll keep ringing for years." },
+  "wind:lightning": { name: "Squall", tagline: "Sudden, fast, and gone before the dust settles.",
+    blend: "You blow in fast and you act fast. Your Wind side moves through groups with ease. Your Lightning side starts things before anyone else has decided. Together they make you exciting, quick and hard to hold on to. You’ve probably started more friendships and projects than most people ever will. The risk is that you leave both before they get deep, and you call the leaving a fresh start. Stay with one of each past the point where it would normally blow over." },
+  "wind:tide": { name: "Sail", tagline: "You go wherever the wind and the water take you.",
+    blend: "You drift easily between people and go along with whatever happens. Your Wind side keeps you light and free. Your Tide side adapts to every current. Together they make you easygoing, adaptable and very calm. People enjoy having you along for almost anything. The risk is that you’ve never chosen a direction, so life happens to you more than you make it happen. Pick a heading and say it out loud. You’re built to get almost anywhere once you decide where." },
+  "wind:storm": { name: "Tempest", tagline: "You blow in, light everything up, and you’re gone before anyone can hold on.",
+    blend: "You move through people the way weather moves through a valley: fast, felt by everyone, impossible to pin down. Your Wind side means you belong anywhere. Your Storm side means wherever you are, you’re all in, for now. The risk is that every new group and every new project gets your full intensity for a season, and then the wind changes. Your best years come from giving that intensity one place to land, and staying through the calm." },
+  "wind:ice": { name: "Mist", tagline: "Easy to be around, and impossible to grasp.",
+    blend: "You’re light, friendly and at ease in any group, and people still find it hard to say what you really feel. Your Wind side keeps things easy. Your Ice side keeps your emotions under control. Together they make you pleasant, calm and hard to pin down. People like you quickly and know you slowly, if at all. The risk is that nobody gets close enough to really know you, and you call it independence. Let one or two people see past the mist." },
+  "wind:bloom": { name: "Dandelion", tagline: "You scatter seeds everywhere, and some of them grow.",
+    blend: "You move through lots of people and places, and you leave things growing behind you. Your Wind side keeps you moving. Your Bloom side sees what people and projects could become. Together they make you the person who inspires others in passing, with a conversation they still remember years later. The risk is that you never stay long enough to see anything grow, including yourself. Put down roots in one place long enough to watch something bloom." },
+  "wind:iron": { name: "Gale", tagline: "Light with people, unstoppable at work.",
+    blend: "You keep friendships light and wide, and you drive your plans with real force. Your Wind side belongs everywhere. Your Iron side decides and pushes through. Together they make you independent and effective: you get things done and don’t need anyone’s approval to start. The risk is that you push forward alone and leave people behind without noticing they were there. Bring a few people with you on purpose. You’ll go further with a crew that’s still around at the finish." },
+  "wind:time": { name: "Monsoon", tagline: "You come and go, and you always come back.",
+    blend: "You drift between people and places, and you return to them on long cycles, like seasons. Your Wind side keeps things light and moving. Your Time side holds on to the long view and the old traditions. Together they make you the friend who disappears for months and then picks up exactly where you left off. The risk is that people need you in between, and you’re not there. Show up during the dry seasons too, even briefly." },
+  "wind:void": { name: "Sky", tagline: "Wide open, calm, and above it all.",
+    blend: "You’re light with people and calm about almost everything. Your Wind side moves easily through groups. Your Void side keeps you unshaken by whatever happens. Together they make you peaceful, open and very hard to upset. The risk is that you float above your own life, close to nobody and committed to nothing, and it feels like freedom the whole time. Pick one person and one thing to care about deeply. You’ll find it grounds you more than it ties you down." },
+  "wind:quicksilver": { name: "Zephyr", tagline: "Light, quick, and always somewhere new.",
+    blend: "You move through people lightly and through plans quickly. Your Wind side belongs anywhere. Your Quicksilver side adapts to anything. Together they make you fun, flexible and great in any new situation, the person everyone wants along on the unplanned trip. The risk is that nothing in your life has time to grow deep, friendships or projects. Choose one of each and give it a full year. You’ll keep your lightness and gain something that lasts." },
+
+  // ----- Light -----
+  "light:crystal": { name: "Prism", tagline: "You take things apart, and show everyone what’s inside.",
+    blend: "You see clearly and say it plainly, and you do it with precision. Your Light side tells the truth. Your Crystal side makes sure it’s exact. Together they make you the person whose feedback actually improves the work. The risk is that your standard and your honesty together can feel harsh, and people stop showing you things early. Show your own rough drafts too. People take your truth better once they’ve seen you take theirs." },
+  "light:lightning": { name: "Flash", tagline: "You see it, you say it, instantly.",
+    blend: "You notice the truth and say it the second you see it. Your Light side speaks plainly. Your Lightning side acts before thinking. Together they make you quick, honest and impossible to ignore. The risk is that the flash comes before the timing, so you’re right in a way that blinds people instead of helping them see. Count to ten before the hard truth. It will still be true when you get there, and it will land much better." },
+  "light:tide": { name: "Lighthouse", tagline: "Steady, honest, and always showing the way.",
+    blend: "You tell the truth, and you do it calmly and consistently. Your Light side speaks plainly. Your Tide side stays steady and patient. Together they make you a trusted guide, the person people check with before a big decision. People know you won’t flatter them and won’t panic either. The risk is that you show everyone else the way and drift yourself, never choosing your own direction. Shine some of that light on where you want to go." },
+  "light:storm": { name: "Blaze", tagline: "Honest, intense, and impossible to ignore.",
+    blend: "You say what you see, and you say it with heat. Your Light side tells the truth. Your Storm side feels it at full volume. When you’re fired up about something real, people listen and things change. The risk is that your honesty arrives along with your mood, so a hard truth said on a bad day burns more than it lights. Say the important things on calm days. They’ll land harder, and nobody will need time to recover." },
+  "light:ice": { name: "Diamond", tagline: "Clear, hard, and very hard to break.",
+    blend: "You see the truth and you stay calm about it. Your Light side tells it plainly. Your Ice side delivers it without flinching. Together they make you precise and composed, the person people bring the hard questions to. The risk is that clarity plus coolness can come across as cold, and people may decide you don’t care when you care a great deal. Let a little warmth into how you say things. It won’t dull your edge at all." },
+  "light:bloom": { name: "Dawn", tagline: "You bring things to light slowly, so people can grow into them.",
+    blend: "You see what’s true, and you’re patient enough to let people get there on their own. Your Light side sees clearly. Your Bloom side helps things grow over time. Together they make you a great mentor: honest about where someone is, and patient about where they’re going. The risk is that you wait so long for the right moment to say something that it never gets said. Some truths need saying before the sun is fully up." },
+  "light:iron": { name: "Blade", tagline: "Sharp, direct, and you get things done.",
+    blend: "You see the truth and you act on it with force. Your Light side cuts through spin. Your Iron side drives to the result. Together they make you a formidable leader or builder, clear about what’s wrong and relentless about fixing it. The risk is that you cut people along the way and you’re moving too fast to notice. Ask how it landed. Sharpness works best when people trust where it’s pointed." },
+  "light:time": { name: "Sundial", tagline: "You tell the truth, and you’ve been right for years.",
+    blend: "You see clearly and you take the long view. Your Light side tells it straight. Your Time side knows what will matter later. Together they make you the person whose warnings people remember a year later, when they come true. The risk is that you only trust truths that have stood the test of time, and you miss it when things really change. Check your old certainties against the present now and then. Some of them have moved." },
+  "light:void": { name: "Nova", tagline: "Calm for a long time, then suddenly blazing clear.",
+    blend: "You stay calm and detached for long stretches, and then you say something so clear it changes the room. Your Light side tells the truth. Your Void side holds back until it matters. Together they make your words rare and powerful. The risk is that you stay quiet so long that people stop expecting you to care, and you miss moments where your view would have helped. Speak up a little more often. Your clarity is worth more than you spend." },
+  "light:quicksilver": { name: "Mirror", tagline: "You show people what they look like, from every angle.",
+    blend: "You see the truth and adapt how you show it. Your Light side tells it plainly. Your Quicksilver side changes the angle to fit the moment. Together they make you sharp, quick and good at helping people see themselves clearly. The risk is that you reflect everyone so well that people never see you. Show your own face sometimes: what you think, what you want, and what you’re unsure about." },
+
+  // ----- Night -----
+  "night:crystal": { name: "Obsidian", tagline: "Dark, sharp, and made under pressure.",
+    blend: "You watch carefully and work precisely. Your Night side notices everything and shows little. Your Crystal side builds things that last. Together they make you a quiet expert, the person who has already seen the problem and has a careful fix ready. The risk is that you keep both your read and your work hidden until they’re perfect, so nobody knows what you can do. Show it earlier. Sharp things only cut through when they’re out in the open." },
+  "night:lightning": { name: "Meteor", tagline: "Quiet for ages, then you hit hard.",
+    blend: "You watch from the edges for a long time, and then you act all at once. Your Night side holds back and observes. Your Lightning side moves fast once it moves. Together they make you surprising, because people don’t see you coming. The risk is that you act alone and suddenly, without letting anyone in on the plan, and leave people confused or hurt by the impact. Share what you’ve been watching before you make your move." },
+  "night:tide": { name: "Undertow", tagline: "Quiet on the surface, pulling things your way underneath.",
+    blend: "You notice everything and move slowly, steering things without anyone seeing you do it. Your Night side observes and keeps your hand hidden. Your Tide side adapts and stays patient. Together they make you subtle and effective, the person who quietly gets their way. The risk is that people feel moved without knowing why, and trust you less for it. Say what you want openly. People will often go there with you willingly once they know." },
+  "night:storm": { name: "Eclipse", tagline: "Quiet outside, with a storm nobody sees.",
+    blend: "You keep to yourself and show little, and inside you feel everything at full force. Your Night side hides what’s going on. Your Storm side makes it intense. Together they mean people see a calm, private person while you’re working through something huge. The risk is that you carry your storms entirely alone until they block out everything else. Let one person see the weather. You don’t have to explain it. Just let it be seen." },
+  "night:ice": { name: "Frost", tagline: "Quiet, composed, and slow to warm.",
+    blend: "You watch carefully and keep your feelings under control. Your Night side keeps to the edges. Your Ice side stays calm under any pressure. Together they make you the steadiest person in a crisis, and one of the hardest to get close to. The few who make it through know how loyal you are. The risk is that most people give up trying before you thaw. Show a little warmth early, before you’re sure. The people worth trusting will meet you halfway." },
+  "night:bloom": { name: "Moonflower", tagline: "You open slowly, and only in the right conditions.",
+    blend: "You watch carefully and grow slowly. Your Night side takes its time trusting. Your Bloom side takes its time building. Together they make you patient and deep: the friendships and work you build are rare and lasting. The risk is that you wait for perfect conditions, so things stay closed for years that could have opened now. Open a little before you feel safe. Most people are gentler with what you show them than you expect." },
+  "night:iron": { name: "Onyx", tagline: "Quiet, hard, and impossible to move once you’ve decided.",
+    blend: "You watch, decide and then push it through without much said. Your Night side keeps your thinking private. Your Iron side drives with real force. Together they make you a powerful, independent operator. The risk is that people only see the decision and never the thinking, so it can feel like you steamrolled them out of nowhere. Talk through your plan before you act on it. People back what they’ve been let in on." },
+  "night:time": { name: "Twilight", tagline: "You live in the in-between: what was, and what’s coming.",
+    blend: "You watch quietly and think in long timelines. Your Night side observes from the edges. Your Time side remembers the past and plans for the future. Together they make you wise and careful, the person who saw it coming years ago. The risk is that you live in memory and planning and rarely in the present, and rarely with other people in it. Spend some evenings fully here, with someone you trust, with nothing to plan." },
+  "night:void": { name: "Abyss", tagline: "Deep, still, and very hard to see into.",
+    blend: "You keep to yourself and stay calm about almost everything. Your Night side observes and shows little. Your Void side stays detached and unshaken. Together they make you deep, thoughtful and almost impossible to read. The risk is that you drift so far inward that nobody can reach you, and you stop trying to reach them. Let one person in, a little at a time. Depth means more when someone else gets to see it." },
+  "night:quicksilver": { name: "Smoke", tagline: "There and gone, and hard to hold on to.",
+    blend: "You watch from the edges and slip away when things get too close. Your Night side stays hidden. Your Quicksilver side adapts and moves on fast. Together they make you elusive and adaptable, great at getting through anything without leaving a mark. The risk is that you leave no mark anywhere, including on the people who wanted to know you. Stay visible a little longer than feels comfortable. Let someone keep hold of you." },
+
+  // ----- Blood -----
+  "blood:crystal": { name: "Ruby", tagline: "Fiercely loyal, and built to last.",
+    blend: "You love your people deeply and you do things carefully. Your Blood side protects your inner circle. Your Crystal side builds with precision and patience. Together they make you the person who plans the perfect surprise for a friend and remembers every detail. The risk is that your standards apply to your people too, and a small letdown can feel like a crack in something precious. Let them be imperfect. The bond can handle far more than you fear." },
+  "blood:lightning": { name: "Pulse", tagline: "You feel it for your people, and you act on it instantly.",
+    blend: "You’re fiercely loyal and you move fast. Your Blood side would do anything for your people. Your Lightning side does it right away. Together they make you the person who’s at the door ten minutes after the phone call. The risk is that you jump in before asking what they actually need, or react to a slight before you know the whole story. Ask first, then move. You’ll still get there before anyone else." },
+  "blood:tide": { name: "River", tagline: "Loyal, steady, and always flowing back to your people.",
+    blend: "You love your people deeply and you go with the flow. Your Blood side keeps your circle close. Your Tide side adapts to whatever life brings. Together they make you warm, steady and easy to come home to. People know you’ll be there, and that you won’t make it hard. The risk is that you follow your people’s current so loyally that you never choose your own. Ask yourself what you’d do if nobody needed you, and do some of it." },
+  "blood:storm": { name: "Wildheart", tagline: "You love hard, and you feel it everywhere.",
+    blend: "You’re fiercely loyal and you feel everything at full volume. Your Blood side would go to war for your people. Your Storm side makes every high and low enormous. Together they make you passionate, protective and unforgettable. The risk is that your people’s problems become your storms, and a small letdown from someone you love can feel like betrayal. Let feelings settle before you act on them. Your loyalty is strongest when it’s steady." },
+  "blood:ice": { name: "Winterheart", tagline: "Fiercely loyal, and very hard to read.",
+    blend: "You’d do anything for your people, and you’d rarely tell them how much they mean to you. Your Blood side loves deeply. Your Ice side keeps it controlled. Together they make you the quiet protector whose love shows up in what you do: the problem handled, the ride offered, the call made. The risk is that the people you love most don’t realize how much you care. Say it out loud sometimes. It costs you a little and means a lot to them." },
+  "blood:bloom": { name: "Rose", tagline: "You protect what you love, and you help it grow.",
+    blend: "You love your people fiercely and patiently. Your Blood side protects them. Your Bloom side helps them become who they could be. Together they make you the parent, mentor or friend people credit with who they became. The risk is that protecting can crowd growing, and you may hold on when someone needs room to bloom on their own. Let them grow in directions you didn’t plan, and stay close while they do." },
+  "blood:iron": { name: "Shield", tagline: "Nobody gets to your people without going through you.",
+    blend: "You’re fiercely loyal and you act with force. Your Blood side defends your people. Your Iron side decides and drives. Together they make you a formidable protector who will take on anything for the people you love. The risk is that you decide what’s best for them and push it through without asking. Ask how they want to be protected. Some of them would rather have a hand to hold than a shield in front of them." },
+  "blood:time": { name: "Heirloom", tagline: "You keep your people, and you keep them forever.",
+    blend: "You love deeply and you hold on for a lifetime. Your Blood side keeps your circle close. Your Time side keeps the traditions and memories that hold it together. Together they make you the keeper of your family’s or your friends’ shared story. The risk is that you hold on to people, and to grudges, long past their time. Some heirlooms are worth passing on, and some are worth setting down. Learn which is which." },
+  "blood:void": { name: "Vigil", tagline: "Calm, watchful, and always there when it matters.",
+    blend: "You love your people deeply and you stay calm when things go wrong. Your Blood side keeps you loyal. Your Void side keeps you steady in a crisis. Together they make you the person who sits with someone through the worst night of their life without flinching. The risk is that your calm makes you seem distant in ordinary times, so people only feel your love when something breaks. Show your people you care on the good days too." },
+  "blood:quicksilver": { name: "Lifeline", tagline: "You’ll find a way to reach your people, whatever it takes.",
+    blend: "You’re fiercely loyal and endlessly adaptable. Your Blood side would do anything for your people. Your Quicksilver side can make almost anything work. Together they make you the person who shows up with a solution when everything has fallen apart. The risk is that all your stability comes from your people, and you build none of your own. Build something steady for yourself, so you can keep throwing them the line for years." },
+
+  // ----- Threads -----
+  "threads:crystal": { name: "Lattice", tagline: "You connect everyone, carefully and on purpose.",
+    blend: "You bring people together, and you do it with structure. Your Threads side knows who should meet whom. Your Crystal side plans it carefully. Together they make you a natural organizer of the group trip, the reunion, the network that actually works. The risk is that you build everyone’s connections perfectly and leave yourself out of the pattern. Put yourself in the lattice too. You’re part of what holds it up, and people want you there." },
+  "threads:lightning": { name: "Circuit", tagline: "You connect people fast, and things light up.",
+    blend: "You link people quickly and act on ideas fast. Your Threads side connects. Your Lightning side moves. Together they make you the person who meets someone on Tuesday and has introduced them to five people by Friday. The risk is that you make connections faster than you can keep them, and you overload yourself trying to help everyone at once. Slow down with a few people. Strong circuits need a few solid wires." },
+  "threads:tide": { name: "Weave", tagline: "You bring people together gently, and it holds.",
+    blend: "You connect people quietly and go with the flow. Your Threads side weaves groups together. Your Tide side adapts patiently to whoever is there. Together they make you a gentle, steady connector who makes groups feel effortless. The risk is that you adapt to everyone so smoothly that your own needs never get woven in. Say what you want sometimes, even when it isn’t what the group wants. The weave is stronger with your thread in it." },
+  "threads:storm": { name: "Live Wire", tagline: "You connect everyone, and you feel every connection.",
+    blend: "You link people together and feel everything at full volume. Your Threads side connects. Your Storm side feels it all. Together they make you warm, intense and deeply invested in everyone you know. The risk is that every tension between people you love runs straight through you, and you wear yourself out trying to fix it. Let some conflicts be theirs to solve. You don’t have to carry every current yourself." },
+  "threads:ice": { name: "Lace", tagline: "Delicate connections, held together with control.",
+    blend: "You connect people carefully and stay calm while you do it. Your Threads side links people. Your Ice side keeps you composed. Together they make you a gracious, steady connector who handles tricky social situations well, the person who seats the feuding relatives so dinner goes fine. The risk is that you manage everyone’s connections smoothly while keeping your own feelings hidden. Let someone close see the effort behind the poise." },
+  "threads:bloom": { name: "Vine", tagline: "You connect people and help them grow together.",
+    blend: "You link people and you’re patient with how things develop. Your Threads side connects. Your Bloom side nurtures. Together they make you the person whose introductions turn into lifelong friendships, businesses and marriages. The risk is that you tend everyone else’s connections and neglect your own roots. Look after a few friendships that hold you up, the way you look after the ones that hold up everyone else." },
+  "threads:iron": { name: "Bridge", tagline: "You connect people, and you make sure it works.",
+    blend: "You bring people together and drive it to a result. Your Threads side connects. Your Iron side pushes things through. Together they make you a powerful organizer: you introduce people, then make sure something comes of it. The risk is that you carry everyone’s connections on your own back without asking for help, and you’re the only one holding it up. Let other people hold up their end. A bridge needs two sides." },
+  "threads:time": { name: "Tapestry", tagline: "You weave people together over years, and it becomes a story.",
+    blend: "You connect people and keep those connections going for a lifetime. Your Threads side links people. Your Time side remembers the history. Together they make you the keeper of a whole network’s story: who met whom, when, and what came of it. The risk is that you keep maintaining connections long after they’ve stopped giving anything back. Let some threads end. The tapestry will still hold, and you’ll have more to give the ones that matter." },
+  "threads:void": { name: "Constellation", tagline: "You connect people across great distances, calmly.",
+    blend: "You link people across far-apart groups and stay calm about it. Your Threads side connects. Your Void side stays detached and steady. Together they make you a wide, calm connector, the person who knows people everywhere and is rattled by none of it. The risk is that you see the whole pattern from a distance and never get close to any one point in it. Let a few connections get close and warm, close enough to need you." },
+  "threads:quicksilver": { name: "Ribbon", tagline: "You tie people together, and you’re always on the move.",
+    blend: "You connect people and adapt to every situation. Your Threads side links people. Your Quicksilver side improvises and keeps moving. Together they make you a lively, flexible connector who can make any event or group work on the fly. The risk is that you tie everyone together and then move on, leaving no thread tied to you. Stay a while in one place, with a few people. Let some ribbons hold you too." },
+
+  // ----- Stone -----
+  "stone:crystal": { name: "Quartz", tagline: "Solid, clear, and built to last.",
+    blend: "You’re dependable and you do things carefully. Your Stone side holds steady for people. Your Crystal side builds with precision. Together they make you the person everyone trusts to get it right and to be there when it counts. The risk is that you get rigid, in your standards and in your opinions, and people stop bringing you new ideas. Let some things be rough and some opinions change. You’ll stay just as solid." },
+  "stone:lightning": { name: "Flint", tagline: "Solid most of the time, and then a spark.",
+    blend: "You’re steady and dependable, and you can act fast when it counts. Your Stone side holds firm. Your Lightning side moves suddenly. Together they make you the person who stays calm for ages and then makes the decisive move. The risk is that your spark comes out as bluntness, said fast and hard, and it lands heavier than you meant. Take a breath before you strike. Your words carry weight because you rarely waste them." },
+  "stone:tide": { name: "Shore", tagline: "Steady ground that everything comes back to.",
+    blend: "You’re dependable and you go with the flow. Your Stone side stays firm. Your Tide side adapts. Together they make you the calm, reliable person people can always come back to, however rough their week has been. The risk is that you accept whatever washes up, and never say what you actually want. Decide where you stand on the things that matter to you, and say so plainly. People will respect the shore more for it." },
+  "stone:storm": { name: "Volcano", tagline: "Solid for ages, and then it all comes out.",
+    blend: "You’re steady and blunt, and underneath you feel things at full force. Your Stone side holds it together. Your Storm side builds the pressure. Together they make you calm for a long time and then explosive. The risk is that you hold feelings back until they erupt, and people get caught by surprise, including you. Let some of the heat out early, in small ways, like a word or a walk. You’ll stay just as dependable." },
+  "stone:ice": { name: "Glacier", tagline: "Slow, steady, and unstoppable.",
+    blend: "You’re dependable and you keep your feelings under tight control. Your Stone side holds steady. Your Ice side stays calm. Together they make you the most reliable person in any crisis, the one who doesn’t move when everything else does. The risk is that you seem cold and immovable, in conversations as well as in feelings, and people stop trying to reach you. Let some of the ice melt. Show people what you feel while it still matters to them." },
+  "stone:bloom": { name: "Oak", tagline: "You grow slowly and stand for a lifetime.",
+    blend: "You’re dependable and you grow things patiently. Your Stone side holds steady. Your Bloom side tends things over time. Together they make you a person others can build their lives around, someone who is still there decades later and stronger for it. The risk is that you grow so slowly and so firmly that change starts to feel like a threat. Let new branches grow in directions you didn’t plan." },
+  "stone:iron": { name: "Bedrock", tagline: "Everything is built on you, and you hold.",
+    blend: "You’re dependable and you drive hard. Your Stone side holds firm. Your Iron side decides and pushes. Together they make you the foundation a family or team builds on, the person whose word settles things. The risk is that you carry everything and never admit it’s heavy, even to yourself. Let others carry some of the weight, and tell someone when it’s too much. Even bedrock needs time when nothing is pressing on it." },
+  "stone:time": { name: "Monolith", tagline: "You stand where you’ve always stood, and people find their way by you.",
+    blend: "You’re dependable and you take the long view. Your Stone side holds steady. Your Time side keeps what deserves keeping. Together they make you a landmark in people’s lives, the person who has always been there. The risk is that you resist change so firmly that the world moves on around you and people stop asking your view. Let something new in each year, and judge it on what it does instead of how new it is." },
+  "stone:void": { name: "Desert", tagline: "Calm, vast, and very little moves you.",
+    blend: "You’re dependable and you stay calm about almost everything. Your Stone side holds steady. Your Void side stays detached. Together they make you unshakeable in a crisis, the person who says “here’s what we do” while everyone else panics. The risk is that people read you as distant or uncaring, when in fact you care a lot. Let people see what moves you, even if it’s only a little, and let them see it often." },
+  "stone:quicksilver": { name: "Sand", tagline: "Solid in your loyalty, shifting in everything else.",
+    blend: "You’re dependable with people and adaptable with plans. Your Stone side keeps your word. Your Quicksilver side improvises. Together they make you the person who always shows up and can handle whatever happens once they get there. The risk is that you shift your own plans so often that your goals never build into anything solid. Pick one goal and let it settle. Give it the same reliability you give your people." },
+};
+function comboOf(el, fm) { return COMBOS[el.id + ":" + fm.id] || { name: el.name + " · " + fm.name, tagline: "", blend: "" }; }
 
 // ---------- Scoring ----------
 const SIG_W = 2, OTHER_W = 0.5, FLAVOR_W = 0.25;
@@ -816,6 +1203,12 @@ function renderIntro() {
   root.style.setProperty("--c", "#c4b5ff"); root.style.removeProperty("--c2");
   const done = Object.keys(state.answers).length === QUESTIONS.length;
   const names = POWERS.map(p => p.name).join(" · ");
+  let lastLine = "";
+  if (done) {
+    const s = scoreAnswers(state.answers), v = state.view || { E: 0, F: 0 };
+    const el = rank(s, "E")[v.E].p, fm = rank(s, "F")[v.F].p;
+    lastLine = `<p class="last-combo"><b>${comboOf(el, fm).name}</b>${el.name} × ${fm.name}</p>`;
+  }
   app.innerHTML = `
     <div class="fade" style="display:flex;flex-direction:column;gap:28px;padding-top:6vh">
       <span class="eyebrow">Element &amp; Form</span>
@@ -826,6 +1219,7 @@ function renderIntro() {
         <div class="layer"><b>Form</b><span>How you act, and how the world lands on you</span></div>
       </div>
       <p class="hint">Answer for how you usually are, not how you feel today. There are no good or bad answers. Results are saved anonymously to help improve the quiz.</p>
+      ${lastLine}
       <div class="btn-row">
         <button class="btn" id="start">${done ? "Retake" : Object.keys(state.answers).length ? "Continue" : "Begin"}</button>
         ${done ? `<button class="btn ghost" id="last">See my result</button><button class="btn ghost" id="myplan">My plan</button>` : ""}
@@ -919,20 +1313,27 @@ function renderResult() {
     save();
   }
   root.style.setProperty("--c", el.color); root.style.setProperty("--c2", fm.color);
+  const cb = comboOf(el, fm);
 
   app.innerHTML = `
+    <div class="fade hero">
+      <span class="eyebrow">Your power</span>
+      <h1 class="combo-name">${cb.name}</h1>
+      <p class="pair"><span style="color:${el.color}">${el.name}</span> × <span style="color:${fm.color}">${fm.name}</span></p>
+      ${cb.tagline ? `<p class="lede">${cb.tagline}</p>` : ""}
+      ${cb.blend ? `<p class="blend">${cb.blend}</p>` : ""}
+    </div>
     <div class="fade" style="display:flex;flex-direction:column;gap:16px">
-      <span class="eyebrow">Your result</span>
       <div class="reveal">
-        ${card(er, "E", "Element")}
-        ${card(fr, "F", "Form")}
+        ${card(er, "E", "With people")}
+        ${card(fr, "F", "In what you do")}
       </div>
       <div class="btn-row"><button class="btn" id="toplan">My plan</button><button class="btn ghost" id="link">Copy my save link</button></div>
       <p class="copied" id="linkmsg"></p>
     </div>
-    <nav class="jump"><a href="#element">Element · ${el.name}</a><a href="#form">Form · ${fm.name}</a></nav>
-    ${section(el, "Element", "How you are with people", s)}
-    ${section(fm, "Form", "How you act, and how the world lands on you", s)}
+    <nav class="jump"><a href="#element">With people · ${el.name}</a><a href="#form">In what you do · ${fm.name}</a></nav>
+    ${section(el, "With people", "Element · How you are with people", s, "element")}
+    ${section(fm, "In what you do", "Form · How you act, and how the world lands on you", s, "form")}
     ${feedback(el, fm)}
     ${under(s)}
     <div class="btn-row"><button class="btn ghost" id="retake">Retake the quiz</button></div>`;
@@ -1016,18 +1417,22 @@ function renderPlan() {
       ${p.year ? listBlock("Over the next year", p.year, p.id + ":y") : ""}
     </section>`;
   };
-  const past = state.history.slice(-6).reverse().map(h =>
-    `<span><b>${POWER[h.e] ? POWER[h.e].name : h.e} · ${POWER[h.f] ? POWER[h.f].name : h.f}</b> · ${h.date}</span>`).join("");
+  const past = state.history.slice(-6).reverse().map(h => {
+    const pe = POWER[h.e], pf = POWER[h.f];
+    const pair = `${pe ? pe.name : h.e} × ${pf ? pf.name : h.f}`;
+    return `<span>${pe && pf ? `<b>${comboOf(pe, pf).name}</b> · ` : ""}${pair} · ${h.date}</span>`;
+  }).join("");
   app.innerHTML = `
     <div class="fade plan-top">
       <span class="eyebrow">Your plan</span>
-      <h1 style="font-size:clamp(40px,11vw,60px)">${el.name} · ${fm.name}</h1>
+      <h1 class="combo-name" style="font-size:clamp(48px,13vw,72px)">${comboOf(el, fm).name}</h1>
+      <p class="pair"><span style="color:${el.color}">${el.name}</span> × <span style="color:${fm.color}">${fm.name}</span></p>
       <p class="muted">Tick things off as you go. Your plan is saved in this browser.</p>
       <div class="btn-row"><button class="btn ghost" id="back">← My result</button><button class="btn" id="link">Copy my save link</button></div>
       <p class="copied" id="linkmsg"></p>
     </div>
-    ${block(el, "Element")}
-    ${block(fm, "Form")}
+    ${block(el, "With people · Element")}
+    ${block(fm, "In what you do · Form")}
     <details><summary>Past results</summary><div class="history" style="margin-top:12px">${past}</div></details>
     <p class="hint">Phones can clear saved site data if you don’t visit for a few weeks. Keep your save link somewhere safe to restore your results and progress on any device.</p>`;
   document.getElementById("back").onclick = () => go("result");
@@ -1050,11 +1455,11 @@ function card(r, layer, label) {
   </div>`;
 }
 
-function section(p, label, sub, s) {
+function section(p, label, sub, s, id) {
   const shadows = [{ key: p.id + ":main", text: p.shadow }].concat(
     (p.variants || []).map((v, k) => ({ key: p.id + ":v" + k, text: v.text, show: v.when(s) })).filter(v => v.show));
   const plus = POWER[p.plus[0]], minus = POWER[p.minus[0]];
-  return `<section class="section" id="${label.toLowerCase()}" style="--pc:${p.color}">
+  return `<section class="section" id="${id || label.toLowerCase()}" style="--pc:${p.color}">
     <div class="shead"><span class="eyebrow">${label} · ${sub}</span><h2>${p.name}</h2><p class="muted">${p.tagline}</p></div>
     <div class="block"><span class="eyebrow">Gift</span><p>${p.gift}</p></div>
     <div class="block"><span class="eyebrow">Shadow</span>
@@ -1136,13 +1541,16 @@ const ENDPOINT = "https://script.google.com/macros/s/AKfycbxsHyarP6_NYwieyhXuwo2
 let cur = null, sendTimer = null;
 function payload() {
   const { el, fm, er, fr, s } = cur;
+  // The sheet's version column holds only 10 characters, so the combo shown goes first in the avoids list ("Combo: Tempest").
+  const combo = comboOf(el, fm).name;
   return {
+    combo,
     // version notes which layers the person switched to their runner-up (ratings then apply to that power)
     id: state.sid, name: state.name || "", version: "v4" + (state.view.E ? "+E" : "") + (state.view.F ? "+F" : ""),
     element: er[0].p.name, elementPull: er[1].p.name, elementRating: state.rate.E || "",
     form: fr[0].p.name, formPull: fr[1].p.name, formRating: state.rate.F || "",
     notMe: Object.keys(state.notme).filter(k => state.notme[k]),
-    avoids: chosenPaths().map(c => c.p.name + ": " + (c.kind === "a" ? "+" : "") + c.path.name),
+    avoids: ["Combo: " + combo].concat(chosenPaths().map(c => c.p.name + ": " + (c.kind === "a" ? "+" : "") + c.path.name)),
     scores: Object.fromEntries(Object.keys(DIMS).map(k => [k, Math.round(s[k] * 100) / 100])),
     answers: QUESTIONS.map(q => state.answers[q.id]),
   };
@@ -1162,7 +1570,7 @@ function copyResults(el, fm, er, fr, s) {
   const nm = Object.keys(state.notme).filter(k => state.notme[k]);
   const av = chosenPaths().map(c => (c.kind === "a" ? "+" : "") + c.path.name);
   const txt = [
-    `Element & Form result`,
+    `Element & Form result: ${comboOf(el, fm).name} (${el.name} × ${fm.name})`,
     `Element: ${el.name} (pull toward ${er[1].p.name}), rated ${state.rate.E || "–"}/5`,
     `Form: ${fm.name} (pull toward ${fr[1].p.name}), rated ${state.rate.F || "–"}/5`,
     `Not me: ${nm.length ? nm.join(", ") : "none"}`,
