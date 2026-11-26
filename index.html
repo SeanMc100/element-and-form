@@ -12,173 +12,275 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap">
 <style>
-/* Layout: one narrow column, one card per screen; the result takes on the colors of your two powers. Single deliberate night theme. */
+/* App shell: sticky top bar, one screen per tab, fixed bottom tab bar, bottom sheets for popups.
+   Type: Inter for everything; Instrument Serif only for archetype and combo names. Color is kept for the
+   archetypes themselves (names, dots, small accents) so it means something when it appears. */
 :root {
   --bg: #0f1120;
   --surface: #171a2c;
-  --raised: #1f2338;
-  --line: #2c3150;
+  --raised: #20243a;
+  --line: #2a2f4a;
   --fg: #ece9f5;
-  --muted: #9b99b4;
+  --muted: #a3a1bb;
   --accent: #c4b5ff;
   --c: var(--accent);
   --display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
   --body: "Inter", -apple-system, "Segoe UI", system-ui, sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --tabh: 62px;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html, body { background: var(--bg); color: var(--fg); }
+html, body { background: var(--bg); color: var(--fg); margin: 0; }
 body {
-  font-family: var(--body);
-  font-size: 16px;
-  line-height: 1.55;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 0;
-  min-height: 100%;
-  -webkit-font-smoothing: antialiased;
+  font-family: var(--body); font-size: 16px; line-height: 1.6;
+  -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; min-height: 100%;
 }
 body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: -1;
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
   background:
-    radial-gradient(60vmax 50vmax at 85% -10%, color-mix(in srgb, var(--c) 18%, transparent), transparent 70%),
-    radial-gradient(50vmax 40vmax at -10% 110%, color-mix(in srgb, var(--c2, var(--c)) 14%, transparent), transparent 70%);
-  transition: background 1s ease;
+    radial-gradient(60vmax 45vmax at 90% -10%, color-mix(in srgb, var(--c) 11%, transparent), transparent 70%),
+    radial-gradient(50vmax 40vmax at -10% 110%, color-mix(in srgb, var(--c2, var(--c)) 8%, transparent), transparent 70%);
 }
-.wrap { max-width: 560px; margin: 0 auto; padding-block: 28px 64px; display: flex; flex-direction: column; gap: 24px; }
+#app {
+  max-width: 600px; margin: 0 auto;
+  padding: 0 max(16px, env(safe-area-inset-right, 0px)) calc(var(--tabh) + var(--safe-b) + 36px) max(16px, env(safe-area-inset-left, 0px));
+}
+html.full #app { padding-bottom: 48px; }
+html.full #tabs { display: none; }
+html.locked, html.locked body { overflow: hidden; }
 button { font: inherit; color: inherit; cursor: pointer; }
-button:focus-visible, summary:focus-visible { outline: 2px solid var(--c); outline-offset: 3px; }
-.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
-h1, h2, h3 { font-family: var(--display); font-weight: 400; margin: 0; text-wrap: balance; line-height: 1.05; }
-h1 { font-size: clamp(48px, 13vw, 76px); }
-h2 { font-size: clamp(30px, 8vw, 40px); }
-h3 { font-size: 24px; }
-p { margin: 0; }
-.lede { font-size: 18px; color: var(--fg); max-width: 34ch; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3, h4, p { margin: 0; }
+.display { font-family: var(--display); font-weight: 400; line-height: 1.05; }
 .muted { color: var(--muted); }
+.kicker { font-size: 13px; font-weight: 600; color: var(--muted); }
+.lede { font-size: 18px; line-height: 1.45; }
+.hint { font-size: 14px; color: var(--muted); line-height: 1.5; }
+.fade { animation: fade 0.3s ease both; }
+@keyframes fade { from { opacity: 0.001; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes up { from { transform: translateY(40px); opacity: 0.4; } to { transform: none; opacity: 1; } }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
 
+/* Top bar */
+.topbar {
+  position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 8px;
+  margin-inline: -16px; padding: calc(var(--safe-t) + 10px) 16px 10px;
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.topbar .title { flex: 1; min-width: 0; font-size: 20px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.icon-btn {
+  width: 40px; height: 40px; flex: none; padding: 0; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center;
+}
+.icon-btn svg { width: 20px; height: 20px; }
+.who-chip {
+  max-width: 42vw; border: 1px solid var(--line); background: var(--surface); border-radius: 999px;
+  padding: 8px 14px; font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.screen { display: flex; flex-direction: column; gap: 14px; padding-top: 6px; }
+
+/* Bottom tab bar */
+#tabs {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; justify-content: center;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  border-top: 1px solid var(--line); padding-bottom: var(--safe-b);
+}
+.tabs-in { display: flex; width: 100%; max-width: 600px; }
+#tabs button {
+  flex: 1; height: var(--tabh); background: none; border: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 3px; font-size: 11.5px; font-weight: 500; color: var(--muted);
+}
+#tabs svg { width: 24px; height: 24px; }
+#tabs button.on { color: var(--fg); }
+#tabs button.on svg { color: var(--accent); }
+
+/* Buttons */
 .btn {
-  border: 0; border-radius: 999px; padding: 15px 26px;
-  background: var(--fg); color: var(--bg); font-weight: 600; font-size: 16px;
+  width: 100%; border: 0; border-radius: 14px; padding: 15px 22px; background: var(--fg); color: var(--bg);
+  font-weight: 600; font-size: 16px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
 }
-.btn.ghost { background: transparent; color: var(--fg); border: 1px solid var(--line); }
-.btn-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn svg { width: 18px; height: 18px; }
+.btn.ghost { background: var(--surface); color: var(--fg); border: 1px solid var(--line); }
+.btn-col { display: flex; flex-direction: column; gap: 10px; }
+.link { background: none; border: 0; padding: 0; color: var(--accent); font-weight: 500; font-size: 15px; text-align: left; }
+.copied { font-size: 13px; color: var(--muted); min-height: 1em; }
+textarea.fallback { width: 100%; min-height: 120px; margin-top: 8px; background: var(--raised); color: var(--fg); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 12px; }
 
-/* Intro */
-.layers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.layer { border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.layer b { font-family: var(--display); font-weight: 400; font-size: 26px; }
-.layer span { color: var(--muted); font-size: 14px; }
-.orbit { font-family: var(--mono); font-size: 12px; color: var(--muted); line-height: 2; letter-spacing: 0.04em; }
-
-/* Quiz */
-.top { display: flex; align-items: center; gap: 14px; }
-.back { background: none; border: 1px solid var(--line); border-radius: 999px; width: 40px; height: 40px; flex: none; font-size: 18px; }
-.back:disabled { opacity: 0.3; cursor: default; }
-.bar { flex: 1; height: 3px; background: var(--line); border-radius: 3px; overflow: hidden; }
-.bar i { display: block; height: 100%; background: var(--c); transition: width 0.35s ease; }
-.count { font-family: var(--mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.prompt { font-family: var(--display); font-size: clamp(28px, 7.4vw, 36px); line-height: 1.15; text-wrap: balance; }
-.tag { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--c); }
-.opts { display: flex; flex-direction: column; gap: 10px; }
-.opt {
-  text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
-  padding: 16px 18px; font-size: 16.5px; line-height: 1.4; transition: border-color 0.15s, background 0.15s;
+/* Hero */
+.hero { display: flex; flex-direction: column; gap: 10px; padding: 10px 0 4px; }
+.combo { font-size: clamp(50px, 15vw, 76px); overflow-wrap: anywhere; }
+.big { font-size: clamp(46px, 13vw, 68px); }
+.pair { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 15px; color: var(--muted); }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--pc); display: inline-block; flex: none; }
+details.more summary { list-style: none; color: var(--accent); font-weight: 500; font-size: 15px; cursor: pointer; padding: 2px 0; }
+details.more summary::-webkit-details-marker { display: none; }
+details.more[open] summary { display: none; }
+.banner {
+  background: var(--raised); border-radius: 14px; padding: 12px 14px; font-size: 14px;
+  display: flex; gap: 8px 12px; justify-content: space-between; align-items: center; flex-wrap: wrap;
 }
-.opt:hover { border-color: color-mix(in srgb, var(--c) 50%, var(--line)); }
-.opt.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 16%, var(--surface)); }
-.scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-.scale .opt { text-align: center; padding: 18px 0; font-family: var(--mono); font-size: 15px; }
-.scale-ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
-.hint { font-size: 13px; color: var(--muted); }
 
-/* Result */
-.hero { display: flex; flex-direction: column; gap: 12px; padding-top: 2vh; }
-.combo-name { font-size: clamp(56px, 16vw, 92px); background: linear-gradient(100deg, var(--c), var(--c2, var(--c))); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: 4px; overflow-wrap: anywhere; }
-.pair { font-family: var(--mono); font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-.hero .blend { max-width: 62ch; }
-.last-combo { font-size: 15px; color: var(--muted); }
-.last-combo b { font-family: var(--display); font-weight: 400; font-size: 26px; color: var(--fg); margin-right: 6px; }
-.reveal { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+/* The two power cards */
+.reveal { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .pcard {
-  position: relative; overflow: hidden; border-radius: 18px; padding: 18px 16px 20px;
-  background: var(--surface); border: 1px solid color-mix(in srgb, var(--pc) 40%, var(--line));
-  display: flex; flex-direction: column; gap: 6px; min-width: 0;
+  position: relative; overflow: hidden; min-width: 0; border-radius: 18px; padding: 18px 14px 14px;
+  background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px;
 }
-.pcard::before {
-  content: ""; position: absolute; inset: -40% -40% auto auto; width: 160%; height: 120%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--pc) 35%, transparent), transparent);
-  pointer-events: none;
-}
-.pcard > * { position: relative; }
-.pcard .name { font-family: var(--display); font-size: clamp(34px, 10vw, 46px); line-height: 1; color: var(--pc); overflow-wrap: anywhere; }
+.pcard::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--pc); }
+.pcard .name { font-family: var(--display); font-size: clamp(30px, 9vw, 40px); line-height: 1; color: var(--pc); overflow-wrap: anywhere; }
 .pcard .tl { font-size: 14px; line-height: 1.4; }
-.pcard .pull { font-size: 12px; color: var(--muted); }
-.swap { align-self: flex-start; margin-top: 6px; background: none; border: 1px solid color-mix(in srgb, var(--pc) 45%, var(--line)); border-radius: 999px; padding: 6px 12px; font-size: 12.5px; color: var(--fg); }
-.jump { display: flex; gap: 8px; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; padding-block: 10px; background: var(--bg); }
-.jump a { flex: 1; text-align: center; text-decoration: none; color: var(--fg); border: 1px solid var(--line); border-radius: 999px; padding: 8px; font-size: 14px; }
+.pcard .pull { font-size: 13px; color: var(--muted); }
+.swap { align-self: flex-start; margin-top: 2px; background: none; border: 0; padding: 4px 0; color: var(--accent); font-size: 13.5px; font-weight: 500; text-align: left; }
 
-.section { display: flex; flex-direction: column; gap: 22px; padding-top: 8px; scroll-margin-top: 64px; }
-.shead { display: flex; flex-direction: column; gap: 6px; border-top: 2px solid var(--pc); padding-top: 16px; }
-.shead h2 { color: var(--pc); }
-.block { display: flex; flex-direction: column; gap: 10px; }
-.block > .eyebrow { color: var(--pc); }
-.block p { max-width: 62ch; }
+/* Element / Form switch */
+.seg {
+  position: sticky; top: calc(var(--safe-t) + 60px); z-index: 9; display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+  padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+}
+.seg button { border: 0; background: none; border-radius: 10px; padding: 7px 6px; display: flex; flex-direction: column; align-items: center; line-height: 1.3; }
+.seg .seg-l { font-size: 12px; color: var(--muted); }
+.seg b { font-weight: 600; font-size: 15px; }
+.seg button.on { background: var(--raised); }
+.seg button.on b { color: var(--pc); }
+
+/* Cards */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.card-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.card-h h3 { font-size: 17px; font-weight: 600; line-height: 1.3; display: flex; align-items: center; gap: 8px; }
+.card-h h3::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--pc, var(--accent)); flex: none; }
+.cmp {
+  flex: none; border: 1px solid var(--line); background: var(--raised); border-radius: 999px; padding: 6px 12px;
+  font-size: 13px; font-weight: 500; display: inline-flex; gap: 6px; align-items: center;
+}
+.cmp svg { width: 14px; height: 14px; }
+.lead { font-size: 17px; font-weight: 500; line-height: 1.5; }
+.card p, .sheet-panel p { max-width: 62ch; }
+.stack { display: flex; flex-direction: column; gap: 10px; }
+ul.bullets { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+ul.bullets li { position: relative; padding-left: 18px; }
+ul.bullets li::before { content: ""; position: absolute; left: 2px; top: 0.66em; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
 .shadow-line { display: flex; gap: 12px; align-items: flex-start; }
-.shadow-line p { flex: 1; min-width: 0; }
-.shadow-line.off p { text-decoration: line-through; color: var(--muted); }
-.nm { flex: none; background: none; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; font-size: 12px; color: var(--muted); }
-.shadow-line.off .nm { border-color: var(--pc); color: var(--fg); }
+.shadow-line + .shadow-line { border-top: 1px solid var(--line); padding-top: 12px; }
+.shadow-line .txt { flex: 1; min-width: 0; }
+.shadow-line.off .txt { text-decoration: line-through; color: var(--muted); }
+.nm { flex: none; background: none; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; font-size: 12.5px; color: var(--muted); }
+.shadow-line.off .nm { color: var(--fg); border-color: var(--fg); }
+.rel { display: flex; flex-direction: column; gap: 4px; }
+.rel + .rel { border-top: 1px solid var(--line); padding-top: 12px; }
+.rel-name { background: none; border: 0; padding: 0; text-align: left; font-family: var(--display); font-size: 26px; line-height: 1.1; color: var(--qc); }
+.sec-title { display: flex; flex-direction: column; gap: 4px; padding-top: 14px; }
+.sec-title h2 { font-size: 20px; font-weight: 600; }
 
-.path { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
-.path.open { border-color: color-mix(in srgb, var(--pc) 60%, var(--line)); }
+/* Paths and checklists */
+.path { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.path.open { border-color: color-mix(in srgb, var(--pc) 55%, var(--line)); }
 .path-top { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
-.path-top div { min-width: 0; }
-.path h4 { margin: 0 0 4px; font-size: 16.5px; font-weight: 600; line-height: 1.4; }
-.summit { font-size: 14px; color: var(--muted); }
-.summit b { color: var(--pc); font-weight: 500; font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; margin-right: 6px; }
-.avoid { flex: none; background: none; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 13px; white-space: nowrap; }
-.path.open .avoid { background: var(--pc); color: var(--bg); border-color: var(--pc); }
-.ladder { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; }
-.ladder li { padding: 2px 0; border-top: 1px dashed var(--line); }
+.path-top > div { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.path h4 { font-size: 16px; font-weight: 600; line-height: 1.4; }
+.path .sub { font-size: 14px; color: var(--muted); line-height: 1.45; }
+.avoid { flex: none; background: none; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 500; white-space: nowrap; }
+.path.open .avoid { background: var(--pc); color: #12131f; border-color: var(--pc); }
+.progress { height: 4px; background: var(--raised); border-radius: 4px; overflow: hidden; }
+.progress i { display: block; height: 100%; background: var(--pc); }
 .checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.check { display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left; background: none; border: 0; padding: 8px 0; font-size: 15px; line-height: 1.45; }
-.check .box { flex: none; width: 20px; height: 20px; margin-top: 1px; border: 1.5px solid var(--line); border-radius: 6px; display: grid; place-items: center; }
+.check { display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left; background: none; border: 0; padding: 9px 0; font-size: 15px; line-height: 1.45; }
+.checks li + li .check { border-top: 1px solid var(--line); }
+.check .box { flex: none; width: 20px; height: 20px; margin-top: 1px; border: 1.5px solid var(--muted); border-radius: 6px; display: grid; place-items: center; }
 .check.on .box { background: var(--pc, var(--c)); border-color: var(--pc, var(--c)); }
-.check.on .box::after { content: "✓"; color: var(--bg); font-size: 13px; font-weight: 700; }
+.check.on .box::after { content: "✓"; color: #12131f; font-size: 13px; font-weight: 700; }
 .check.on .txt { color: var(--muted); text-decoration: line-through; }
 .check.goal .txt { font-weight: 600; }
-.plan-top { display: flex; flex-direction: column; gap: 14px; }
-.history { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--muted); }
-.history b { color: var(--fg); font-weight: 500; }
-.soon { font-size: 14px; color: var(--muted); font-style: italic; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; }
+.stat b { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 13px; color: var(--muted); }
 
-.duo { display: grid; grid-template-columns: 1fr; gap: 12px; }
-.rel { border-left: 2px solid var(--line); padding-left: 14px; display: flex; flex-direction: column; gap: 4px; }
-.rel b { font-family: var(--display); font-weight: 400; font-size: 24px; }
-.rel.plus { border-color: var(--pc); }
+/* Archetype library */
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tile {
+  position: relative; min-width: 0; text-align: left; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 6px;
+}
+.tile b { font-family: var(--display); font-weight: 400; font-size: 27px; line-height: 1; color: var(--pc); }
+.tile .tl { font-size: 13.5px; line-height: 1.4; color: var(--muted); }
+.badge { display: inline-block; align-self: flex-start; font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--raised); color: var(--fg); }
+.tile .badge { position: absolute; top: 10px; right: 10px; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.combo-row { display: flex; flex-direction: column; gap: 2px; }
+.combo-row + .combo-row { border-top: 1px solid var(--line); padding-top: 10px; }
+.combo-row b { font-family: var(--display); font-weight: 400; font-size: 22px; line-height: 1.1; }
+.combo-row span { font-size: 14px; color: var(--muted); }
 
-ul.plain { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+/* Profiles */
+.plist { display: flex; flex-direction: column; gap: 8px; }
+.prow { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 8px 8px 8px 12px; }
+.prow.on { border-color: color-mix(in srgb, var(--accent) 70%, var(--line)); }
+.prow-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; background: none; border: 0; text-align: left; padding: 4px 0; }
+.avatar { width: 42px; height: 42px; flex: none; border-radius: 50%; display: grid; place-items: center; font-weight: 600; background: color-mix(in srgb, var(--pc) 28%, var(--raised)); border: 1px solid var(--pc); }
+.prow-text { display: flex; flex-direction: column; min-width: 0; }
+.prow-text span { font-size: 13.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.feedback { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
-.rate { display: flex; flex-direction: column; gap: 8px; }
-.chips { display: flex; gap: 6px; flex-wrap: wrap; }
-.chip { min-width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--raised); font-family: var(--mono); }
-.chip.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-.copied { font-size: 13px; color: var(--muted); min-height: 1em; }
+/* Bottom sheet */
+#sheet { position: fixed; inset: 0; z-index: 50; }
+#sheet[hidden] { display: none; }
+.sheet-back { position: absolute; inset: 0; background: rgba(5, 6, 15, 0.62); animation: fadein 0.2s ease; }
+.sheet-panel {
+  position: absolute; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 600px; max-height: 88vh; overflow-y: auto;
+  overscroll-behavior: contain; background: var(--surface); border-radius: 22px 22px 0 0;
+  padding: 10px 18px calc(28px + var(--safe-b)); display: flex; flex-direction: column; gap: 14px; animation: up 0.25s ease;
+}
+.grab { width: 40px; height: 5px; border-radius: 5px; background: var(--line); align-self: center; flex: none; }
+.sheet-x { position: absolute; top: 12px; right: 14px; }
+.sheet-panel h3 { font-size: 20px; font-weight: 600; line-height: 1.3; padding-right: 48px; }
+.choice { text-align: left; background: var(--raised); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 4px; }
+.choice b { font-size: 17px; font-weight: 600; }
+.choice span { color: var(--muted); font-size: 14px; line-height: 1.45; }
+.cmp-item { background: var(--raised); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.cmp-head { display: flex; flex-direction: column; gap: 4px; }
+.cmp-head b { font-family: var(--display); font-weight: 400; font-size: 28px; line-height: 1; }
+.cmp-head span { font-size: 14px; color: var(--muted); }
+.axis { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
+.axis span { width: 62px; flex: none; }
+.axis span:last-child { text-align: right; }
+.axis-track { flex: 1; position: relative; height: 4px; border-radius: 4px; background: var(--line); }
+.axis-track i { position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 50%; background: var(--dc); transform: translate(-50%, -50%); box-shadow: 0 0 0 2px var(--raised); }
+
+/* Forms */
+.field { display: flex; flex-direction: column; gap: 8px; }
 .nick { width: 100%; background: var(--raised); color: var(--fg); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font: inherit; font-size: 16px; }
-.nick:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
-textarea.fallback { width: 100%; min-height: 140px; background: var(--raised); color: var(--fg); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-family: var(--mono); font-size: 12px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { min-width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--raised); font-weight: 500; }
+.chip.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 
-details { border-top: 1px solid var(--line); padding-top: 14px; }
-summary { cursor: pointer; color: var(--muted); font-size: 14px; }
+/* Welcome */
+.layers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.layer { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.layer b { font-family: var(--display); font-weight: 400; font-size: 26px; line-height: 1; }
+.layer span { color: var(--muted); font-size: 14px; line-height: 1.4; }
+
+/* Quiz */
+.qtop { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 12px; margin-inline: -16px; padding: calc(var(--safe-t) + 10px) 16px 10px; background: var(--bg); }
+.bar { flex: 1; height: 4px; background: var(--line); border-radius: 4px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); transition: width 0.35s ease; }
+.count { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.prompt { font-size: clamp(22px, 6vw, 27px); font-weight: 600; line-height: 1.3; text-wrap: balance; }
+.tag { font-size: 13px; font-weight: 600; color: var(--accent); }
+.opts { display: flex; flex-direction: column; gap: 10px; }
+.opt { text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; font-size: 16.5px; line-height: 1.4; transition: border-color 0.15s, background 0.15s; }
+.opt:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+.opt.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--surface)); }
+.scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.scale .opt { text-align: center; padding: 18px 0; }
+.scale-ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+
+/* Under the hood */
+details.hood { padding: 4px 2px; }
+details.hood summary { cursor: pointer; color: var(--muted); font-size: 14px; }
 .dims { display: flex; flex-direction: column; gap: 14px; margin-top: 16px; }
 .dim { display: flex; flex-direction: column; gap: 6px; }
 .dim-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
@@ -186,13 +288,20 @@ summary { cursor: pointer; color: var(--muted); font-size: 14px; }
 .track { position: relative; height: 8px; background: var(--raised); border-radius: 8px; }
 .track::before { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--line); }
 .track i { position: absolute; top: 0; bottom: 0; border-radius: 8px; background: var(--dc); }
-.fade { animation: fade 0.35s ease both; }
-@keyframes fade { from { opacity: 0.001; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .fade { animation: none; } body::after, .bar i { transition: none; } }
-@media (max-width: 380px) { .reveal { grid-template-columns: 1fr; } }
+
+details.more-card { display: block; }
+details.more-card > summary { list-style: none; cursor: pointer; }
+details.more-card > summary::-webkit-details-marker { display: none; }
+details.more-card > summary::after { content: "Show"; color: var(--accent); font-size: 14px; font-weight: 500; }
+details.more-card[open] > summary::after { content: "Hide"; }
+
+@media (prefers-reduced-motion: reduce) { .fade, .sheet-panel, .sheet-back { animation: none; } .bar i { transition: none; } }
+@media (max-width: 360px) { .reveal, .tiles { grid-template-columns: 1fr; } }
 </style>
 
-<div class="wrap" id="app"></div>
+<div id="app"></div>
+<nav id="tabs" aria-label="Main"></nav>
+<div id="sheet" hidden></div>
 
 <script id="engine">
 // ---------- Dimensions ----------
@@ -1093,17 +1202,25 @@ function rank(scores, layer) {
 
 <script>
 // ---------- State ----------
-// Everything lives in this browser's storage under one stable key. QV is the question-set version:
-// when questions change, quiz answers reset but the plan (paths, ticks, history) is kept.
-const KEY = "ef.state", QV = 4;
+// Each profile (you, plus anyone you've taken the test for) has its own answers, plan, ticks and history.
+// All profiles live under STORE. "me" is also mirrored to the old KEY so older versions can still read it.
+// QV is the question-set version: when questions change, answers reset but the plan is kept.
+const KEY = "ef.state", STORE = "ef.app", QV = 4;
 function freshState() {
-  return { qv: QV, screen: "intro", i: 0, answers: {}, notme: {}, avoid: {}, rate: {}, checks: {}, history: [], view: { E: 0, F: 0 } };
+  return { qv: QV, i: 0, answers: {}, notme: {}, avoid: {}, rate: {}, checks: {}, history: [], view: { E: 0, F: 0 } };
 }
-// Start a new quiz but keep the person's plan, progress, history and name.
+// Start a new quiz but keep the profile's plan, progress, history and name.
 function retakeState() {
-  return Object.assign(freshState(), { screen: "quiz", avoid: state.avoid, checks: state.checks, history: state.history, name: state.name });
+  return Object.assign(freshState(), { avoid: state.avoid, checks: state.checks, history: state.history, name: state.name, who: state.who, label: state.label });
 }
-function load() {
+function normalize(s) {
+  s = Object.assign(freshState(), s);
+  delete s.screen;
+  if (s.qv !== QV) Object.assign(s, { qv: QV, i: 0, answers: {}, notme: {}, rate: {}, view: { E: 0, F: 0 }, sid: null, seed: null });
+  return s;
+}
+// Saves from before profiles existed.
+function loadLegacy() {
   let s = null;
   try {
     s = JSON.parse(localStorage.getItem(KEY));
@@ -1119,121 +1236,576 @@ function load() {
       }
     }
   } catch (e) {}
-  if (!s) return freshState();
-  s = Object.assign(freshState(), s);
-  if (s.qv !== QV) Object.assign(s, { qv: QV, screen: "intro", i: 0, answers: {}, notme: {}, rate: {}, view: { E: 0, F: 0 }, sid: null, seed: null });
   return s;
 }
-function save() { try { if (state.screen !== "restore") localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
-let state = load();
+function loadStore() {
+  let st = null;
+  try { st = JSON.parse(localStorage.getItem(STORE)); } catch (e) {}
+  if (!st || !st.profiles || !st.profiles.me) {
+    const old = loadLegacy();
+    st = { active: "me", screen: old && old.screen === "quiz" ? "quiz" : "home", layer: "E", profiles: { me: old || {} } };
+  }
+  for (const id in st.profiles) st.profiles[id] = normalize(st.profiles[id]);
+  st.profiles.me.who = "me";
+  if (!st.profiles[st.active]) st.active = "me";
+  if (!st.screen || st.screen === "restore") st.screen = "home";
+  if (st.screen === "quiz" && isDone(st.profiles[st.active])) st.screen = "home";
+  return st;
+}
+function isDone(s) { return Object.keys(s.answers).length === QUESTIONS.length; }
+function isStarted(s) { return Object.keys(s.answers).length > 0; }
+let store, state;
+function save() {
+  if (store.screen === "restore") return;
+  store.profiles[store.active] = state;
+  try {
+    localStorage.setItem(STORE, JSON.stringify(store));
+    localStorage.setItem(KEY, JSON.stringify(store.profiles.me));
+  } catch (e) {}
+}
+store = loadStore(); state = store.profiles[store.active];
 
-// ---------- Save link (restores results and plan on any device) ----------
+const isOther = (s = state) => s.who === "other";
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const nameOf = (s = state) => isOther(s) ? esc(s.label || "Someone") : "You";
+const possessive = (s = state) => isOther(s) ? esc(s.label || "Their") + "’s" : "Your";
+function resultOf(s0 = state) {
+  const s = scoreAnswers(s0.answers), er = rank(s, "E"), fr = rank(s, "F"), v = s0.view || { E: 0, F: 0 };
+  return { s, er, fr, el: er[v.E].p, fm: fr[v.F].p };
+}
+function useProfile(id) {
+  store.profiles[store.active] = state;
+  store.active = id; state = store.profiles[id]; cur = null;
+}
+function newProfile(label) {
+  const id = "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  store.profiles[id] = Object.assign(freshState(), { who: "other", label: String(label).trim().slice(0, 30) || "Someone" });
+  return id;
+}
+
+// ---------- Save link (restores one profile's results and plan on any device) ----------
 function saveCode() {
   const on = o => Object.keys(o || {}).filter(k => o[k]);
   const d = { q: QV, s: state.sid, a: QUESTIONS.map(q => state.answers[q.id] ?? "-").join(""), v: on(state.avoid), c: on(state.checks), w: state.view };
-  return btoa(JSON.stringify(d)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  if (isOther()) { d.o = 1; d.n = state.label; }
+  return btoa(unescape(encodeURIComponent(JSON.stringify(d)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 function readCode(code) {
   try {
-    const d = JSON.parse(atob(code.replace(/-/g, "+").replace(/_/g, "/")));
+    const raw = atob(code.replace(/-/g, "+").replace(/_/g, "/"));
+    let txt = raw; try { txt = decodeURIComponent(escape(raw)); } catch (e) {}
+    const d = JSON.parse(txt);
     return d && typeof d.a === "string" ? d : null;
   } catch (e) { return null; }
 }
+// Loads a save link into "me", or into the matching (or a new) profile when the link was made for someone else.
 function applyCode(d) {
-  const keep = { history: state.history, name: state.name };
-  state = Object.assign(freshState(), keep);
-  (d.v || []).forEach(k => state.avoid[k] = true);
-  (d.c || []).forEach(k => state.checks[k] = true);
+  let id = "me";
+  if (d.o) id = Object.keys(store.profiles).find(k => isOther(store.profiles[k]) && store.profiles[k].label === d.n) || newProfile(d.n || "Someone");
+  const prev = store.profiles[id];
+  const s = Object.assign(freshState(), { history: prev.history || [], name: prev.name, who: prev.who, label: prev.label });
+  (d.v || []).forEach(k => s.avoid[k] = true);
+  (d.c || []).forEach(k => s.checks[k] = true);
+  let screen = "home";
   if (d.q === QV && d.a.length === QUESTIONS.length) {
-    QUESTIONS.forEach((q, i) => { if (d.a[i] !== "-") state.answers[q.id] = Number(d.a[i]); });
-    state.sid = d.s || null; state.view = d.w || { E: 0, F: 0 }; state.screen = "result";
-    const gap = QUESTIONS.findIndex(q => state.answers[q.id] === undefined);
-    if (gap >= 0) Object.assign(state, { screen: "quiz", i: gap, note: "Answer this to see your result." });
+    QUESTIONS.forEach((q, i) => { if (d.a[i] !== "-") s.answers[q.id] = Number(d.a[i]); });
+    s.sid = d.s || null; s.view = d.w || { E: 0, F: 0 };
+    const gap = QUESTIONS.findIndex(q => s.answers[q.id] === undefined);
+    if (gap >= 0) { Object.assign(s, { i: gap, note: "Answer this to see the result." }); screen = "quiz"; }
   }
+  store.profiles[id] = s; store.active = id; state = s;
+  store.screen = screen;
+  return screen;
 }
 let pendingRestore = null;
 if (location.hash.startsWith("#r=")) {
   pendingRestore = readCode(location.hash.slice(3));
   window.history.replaceState(null, "", location.pathname + location.search);
-  if (pendingRestore) state.screen = "restore";
+  if (pendingRestore) store.screen = "restore";
 }
 function copyText(txt, msg, done) {
   const fallback = () => {
-    msg.innerHTML = `Copy this:<textarea class="fallback" readonly>${txt}</textarea>`;
+    msg.innerHTML = `Copy this:<textarea class="fallback" readonly>${esc(txt)}</textarea>`;
     const t = msg.querySelector("textarea"); t.focus(); t.select();
   };
   try { navigator.clipboard.writeText(txt).then(() => { msg.textContent = done; }, fallback); } catch (e) { fallback(); }
 }
 function copyLink(msg) {
   copyText(location.origin + location.pathname + "#r=" + saveCode(), msg,
-    "Link copied. Keep it in your notes or send it to yourself. Opening it restores your results and plan on any device.");
+    "Link copied. Keep it in your notes or send it to yourself. Opening it restores this profile’s results and plan on any device.");
 }
+
+// ---------- Shell ----------
 const app = document.getElementById("app");
+const tabs = document.getElementById("tabs");
+const sheet = document.getElementById("sheet");
 const root = document.documentElement;
 const SCALE_VALUES = [-2, -1, 0, 1, 2];
+const ELEMENTS = POWERS.filter(p => p.layer === "E"), FORMS = POWERS.filter(p => p.layer === "F");
 
-function go(screen) { state.screen = screen; save(); render(); window.scrollTo(0, 0); }
+const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICON = {
+  home: svg('<path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-5.5h4V20"/>'),
+  arch: svg('<circle cx="7.5" cy="7.5" r="3.5"/><circle cx="16.5" cy="7.5" r="3.5"/><circle cx="7.5" cy="16.5" r="3.5"/><circle cx="16.5" cy="16.5" r="3.5"/>'),
+  grow: svg('<path d="M12 21v-9"/><path d="M12 12c0-4.2 3-7 8-7 0 4.2-3 7-8 7Z"/><path d="M12 14.5c0-3.6-2.6-6-7-6 0 3.6 2.6 6 7 6Z"/>'),
+  people: svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4"/><path d="M18 14.8c1.8.7 3 2.4 3.5 5.2"/>'),
+  plus: svg('<path d="M12 5v14M5 12h14"/>'),
+  back: svg('<path d="M15 5l-7 7 7 7"/>'),
+  x: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
+  trash: svg('<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/>'),
+  cmp: svg('<path d="M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/>'),
+};
+const TABS = [["home", "Home", ICON.home], ["archetypes", "Archetypes", ICON.arch], ["grow", "Grow", ICON.grow], ["profiles", "Profiles", ICON.people]];
 
+function go(screen) { closeSheet(); store.screen = screen; save(); render(); window.scrollTo(0, 0); }
+function rerender() { const y = window.scrollY; render(); window.scrollTo(0, y); }
+function setTheme() {
+  if (isDone(state)) { const r = resultOf(); root.style.setProperty("--c", r.el.color); root.style.setProperty("--c2", r.fm.color); }
+  else { root.style.setProperty("--c", "#c4b5ff"); root.style.removeProperty("--c2"); }
+}
 function render() {
-  if (state.screen === "quiz") return renderQuiz();
-  if (state.screen === "result") return renderResult();
-  if (state.screen === "plan") return renderPlan();
-  if (state.screen === "restore") return renderRestore();
-  return renderIntro();
+  const sc = store.screen || "home";
+  const full = sc === "quiz" || sc === "restore";
+  root.classList.toggle("full", full);
+  if (sc === "restore") return renderRestore();
+  if (sc === "quiz") return renderQuiz();
+  setTheme();
+  const tab = sc.startsWith("arch:") ? "archetypes" : sc;
+  let html;
+  if (sc.startsWith("arch:") && POWER[sc.slice(5)]) html = renderArch(POWER[sc.slice(5)]);
+  else if (tab === "archetypes") html = renderArchetypes();
+  else if (tab === "grow") html = renderGrow();
+  else if (tab === "profiles") html = renderProfiles();
+  else html = renderHome();
+  app.innerHTML = html;
+  tabs.innerHTML = `<div class="tabs-in">${TABS.map(([id, label, icon]) =>
+    `<button data-go="${id}" class="${tab === id ? "on" : ""}" ${tab === id ? 'aria-current="page"' : ""}>${icon}<span>${label}</span></button>`).join("")}</div>`;
+  if (tab === "home" && isDone(state)) queueSend();
+}
+function topbar(title, back) {
+  const many = Object.keys(store.profiles).length > 1;
+  return `<header class="topbar">
+    ${back ? `<button class="icon-btn" data-go="${back}" aria-label="Back">${ICON.back}</button>` : ""}
+    <h1 class="title">${title}</h1>
+    ${many ? `<button class="who-chip" data-go="profiles" aria-label="Viewing ${nameOf()}. Switch profile">${nameOf()}</button>` : ""}
+    <button class="icon-btn" data-act="newtest" aria-label="Take a new test">${ICON.plus}</button>
+  </header>`;
 }
 
-function renderRestore() {
-  if (!pendingRestore) return go("intro");
-  root.style.setProperty("--c", "#c4b5ff"); root.style.removeProperty("--c2");
-  const fresh = pendingRestore.q === QV;
-  app.innerHTML = `
-    <div class="fade" style="display:flex;flex-direction:column;gap:20px;padding-top:8vh">
-      <span class="eyebrow">Saved results</span>
-      <h2>Load your saved results?</h2>
-      <p class="lede">This replaces any results and plan saved in this browser.</p>
-      ${fresh ? "" : `<p class="hint">The quiz has changed since this link was made. Your plan and progress will load, but you’ll need to retake the quiz.</p>`}
-      <div class="btn-row"><button class="btn" id="yes">Load</button><button class="btn ghost" id="no">Cancel</button></div>
-    </div>`;
-  document.getElementById("yes").onclick = () => { applyCode(pendingRestore); pendingRestore = null; go(state.screen); };
-  document.getElementById("no").onclick = () => { pendingRestore = null; state.screen = "intro"; go("intro"); };
+// ---------- Text helpers: break long paragraphs into a lead line and the rest ----------
+function sents(t) {
+  return ((t || "").match(/[^.!?]+[.!?]+["”’)]*(?=\s|$)|[^.!?]+$/g) || []).map(x => x.trim()).filter(Boolean);
+}
+function leadBody(t) {
+  const s = sents(t);
+  return `<p class="lead">${s[0] || ""}</p>${s.length > 1 ? `<p>${s.slice(1).join(" ")}</p>` : ""}`;
+}
+function more(t, n = 2) {
+  const s = sents(t);
+  if (s.length <= n + 1) return `<p>${s.join(" ")}</p>`;
+  return `<p>${s.slice(0, n).join(" ")}</p><details class="more"><summary>Read more</summary><p>${s.slice(n).join(" ")}</p></details>`;
+}
+const bullets = items => `<ul class="bullets">${items.map(t => `<li>${t}</li>`).join("")}</ul>`;
+function card(title, body, opts = {}) {
+  return `<article class="card" ${opts.color ? `style="--pc:${opts.color}"` : ""}>
+    <div class="card-h"><h3>${title}</h3>${opts.cmp ? `<button class="cmp" data-cmp="${opts.cmp}" aria-label="Compare ${title} with very different archetypes">${ICON.cmp}Compare</button>` : ""}</div>
+    ${body}</article>`;
 }
 
-// ---------- Intro ----------
-function renderIntro() {
-  root.style.setProperty("--c", "#c4b5ff"); root.style.removeProperty("--c2");
-  const done = Object.keys(state.answers).length === QUESTIONS.length;
-  const names = POWERS.map(p => p.name).join(" · ");
-  let lastLine = "";
-  if (done) {
-    const s = scoreAnswers(state.answers), v = state.view || { E: 0, F: 0 };
-    const el = rank(s, "E")[v.E].p, fm = rank(s, "F")[v.F].p;
-    lastLine = `<p class="last-combo"><b>${comboOf(el, fm).name}</b>${el.name} × ${fm.name}</p>`;
-  }
-  app.innerHTML = `
-    <div class="fade" style="display:flex;flex-direction:column;gap:28px;padding-top:6vh">
-      <span class="eyebrow">Element &amp; Form</span>
-      <h1>What do you bend?</h1>
+// ---------- Compare: how far-away archetypes differ ----------
+// For each of the layer's four axes, the archetype that sits furthest from this one on that axis
+// (each archetype used once, so the four contrasts are four different people).
+function contrasts(p) {
+  const dims = p.sig.concat(LAYER_DIMS[p.layer].filter(d => !p.sig.includes(d)));
+  const dist = q => LAYER_DIMS[p.layer].reduce((a, d) => a + (q.v[d] - p.v[d]) ** 2, 0);
+  const used = new Set();
+  return dims.map(d => {
+    const q = POWERS.filter(x => x.layer === p.layer && x.id !== p.id && !used.has(x.id))
+      .sort((a, b) => Math.abs(b.v[d] - p.v[d]) - Math.abs(a.v[d] - p.v[d]) || dist(b) - dist(a))[0];
+    used.add(q.id);
+    return { d, q };
+  });
+}
+// The compare popup describes someone else, so its "you" text is turned into "they" ("You take the long view" → "They take the long view").
+// "you" becomes "them" after a preposition or a verb that takes it as an object ("people trust you" → "people trust them").
+const OBJ_BEFORE = new Set(("to on around about near into with for of from toward towards at without behind over past beside " +
+  "know knows expect expects trust trusts hold holds picked costs cost helped help helps pull pulls asked ask asks met make makes need needs let lets " +
+  "bores bore scaring scare grips carries carry leave leaves tell tells give gives show shows see sees call calls love loves throw throws drain drains " +
+  "lift lifts shake shakes catch catches keep keeps find finds rushed read bring brings bringing hurt hurts annoy annoys wear wears follow follows " +
+  "choose chooses invite invites thank thanks miss misses judge judges stop stops push pushes drag drags").split(" "));
+const EITHER = new Set(["after", "than", "like", "before", "as"]);
+function third(t) {
+  const cap = (w, r) => w[0] === w[0].toUpperCase() ? r[0].toUpperCase() + r.slice(1) : r;
+  return String(t || "")
+    .replace(/\b(you)(’|')(re|ve|ll|d)\b/gi, (m, w, a, b) => cap(w, "they") + a + b)
+    .replace(/\byourselves\b|\byourself\b/gi, w => cap(w, "themselves"))
+    .replace(/\byours\b/gi, w => cap(w, "theirs"))
+    .replace(/\byour\b/gi, w => cap(w, "their"))
+    .replace(/(\S+)?(\s*)\byou\b/gi, (m, prev, sp, off, str) => {
+      const word = m.slice((prev || "").length + sp.length);
+      const p = (prev || "").toLowerCase().replace(/[^a-z’']/g, "");
+      // "after", "than", "like": "after you leave" → they, but "friends like you." → them.
+      const next = str.slice(off + m.length), ends = /^\s*([.,;:!?)”"]|$)/.test(next);
+      const obj = prev && !/[.!?:]["”’)]*$/.test(prev) && (OBJ_BEFORE.has(p) || (EITHER.has(p) && ends));
+      return (prev || "") + sp + cap(word, obj ? "them" : "they");
+    });
+}
+const FIELDS = { gift: "Gift", shadow: "Shadow", edge: "Edge", drains: "What drains them", threats: "Watch out for" };
+function lean(v, D) { return Math.abs(v) < 0.75 ? "sits in the middle" : "leans " + (v > 0 ? D.pos : D.neg); }
+function axis(D, p, q, d) {
+  const pos = v => ((v + 2) / 4 * 100).toFixed(1);
+  return `<div class="axis" aria-hidden="true"><span>${D.neg}</span><div class="axis-track">
+    <i style="left:${pos(p.v[d])}%;--dc:${p.color}"></i><i style="left:${pos(q.v[d])}%;--dc:${q.color}"></i></div><span>${D.pos}</span></div>`;
+}
+// What each end of each axis looks like for each card, written to complete "They …" / "You …".
+// Tokens: {sub} subject (they/you), {obj} object (them/you), {pos} (their/your), {self} (themselves/yourself).
+const POLES = {
+  R: {
+    neg: { gift: "recharge alone and bring real depth back from it", shadow: "pull back into {pos} own world and leave people unreached",
+      edge: "grow by reaching out a little before {sub} feel ready", drains: "get drained by long stretches around people",
+      threats: "risk letting {pos} world shrink to what feels comfortable" },
+    pos: { gift: "get energy from people and pull others into the moment", shadow: "fill every quiet moment with people and rarely sit alone with {self}",
+      edge: "grow by going deeper with a few people instead of wider with many", drains: "get drained by too much time alone",
+      threats: "risk spreading {pos} energy across so many people that none of it lands" } },
+  P: {
+    neg: { gift: "work behind the scenes, making things happen without needing credit", shadow: "hold back {pos} voice, so people miss what {sub} actually think",
+      edge: "grow by letting people see {pos} work and {pos} views", drains: "get drained by being put on the spot",
+      threats: "risk being overlooked for things {sub} quietly earned" },
+    pos: { gift: "step out front, say what {sub} think, and let people see it", shadow: "can take up the room and miss the quieter voices in it",
+      edge: "grow by handing the spotlight to someone else", drains: "get drained by being ignored or talked over",
+      threats: "risk needing the reaction more than the result" } },
+  B: {
+    neg: { gift: "connect with lots of people and bring different circles together", shadow: "keep things light, so few connections ever get deep",
+      edge: "grow by staying with a few people long enough to really know them", drains: "get drained by heavy obligations and being needed too much",
+      threats: "risk having lots of friends and nobody to call when it’s hard" },
+    pos: { gift: "go deep with a few people and stay for years", shadow: "hold on so tightly that losing anyone hits hard",
+      edge: "grow by letting new people in", drains: "get drained by small talk and shallow connections",
+      threats: "risk a circle so closed it can’t grow" } },
+  C: {
+    neg: { gift: "think it through and say what’s true, even when it’s hard to hear", shadow: "can be right in a way that leaves people feeling unheard",
+      edge: "grow by letting feelings count as information", drains: "get drained by decisions made on mood instead of reasons",
+      threats: "risk winning the argument and losing the person" },
+    pos: { gift: "lead with feeling and make people feel understood", shadow: "soak up other people’s moods and lose track of {pos} own view",
+      edge: "grow by saying the hard thing even when it might hurt", drains: "get drained by coldness and tension nobody addresses",
+      threats: "risk keeping the peace until it breaks" } },
+  T: {
+    neg: { gift: "take {pos} time and get it right", shadow: "can wait so long that the moment passes",
+      edge: "grow by acting before {sub} feel completely sure", drains: "get drained by being rushed",
+      threats: "risk planning instead of starting" },
+    pos: { gift: "act fast and get things moving while others are still deciding", shadow: "jump before thinking and leave a trail of half-finished things",
+      edge: "grow by sticking with something past the first burst", drains: "get drained by slow, repetitive work",
+      threats: "risk starting far more than {sub} finish" } },
+  G: {
+    neg: { gift: "go with whatever happens and adapt on the fly", shadow: "drift without a plan, so the important things slip",
+      edge: "grow by building a little structure around what matters", drains: "get drained by rigid rules and fixed plans",
+      threats: "risk letting circumstances choose for {obj}" },
+    pos: { gift: "build the structure and plans that make things actually happen", shadow: "hold on to control and get thrown when plans change",
+      edge: "grow by loosening the plan and leaving room for surprise", drains: "get drained by chaos and last-minute changes",
+      threats: "risk holding on to a plan after it’s stopped working" } },
+  H: {
+    neg: { gift: "keep what works and protect what deserves to last", shadow: "resist change even when it would help",
+      edge: "grow by trying one new thing on purpose", drains: "get drained by constant change and novelty for its own sake",
+      threats: "risk the world moving on without {obj}" },
+    pos: { gift: "chase what’s new and see what something could become", shadow: "move on before things have time to take root",
+      edge: "grow by staying with one thing long enough for it to compound", drains: "get drained by routine and things staying the same",
+      threats: "risk always restarting and never building" } },
+  I: {
+    neg: { gift: "stay calm and steady when things get intense", shadow: "can seem distant, even when {sub} care a lot",
+      edge: "grow by letting people see what moves {obj}", drains: "get drained by drama and people pushing for big reactions",
+      threats: "risk being read as cold" },
+    pos: { gift: "feel everything at full strength and bring real intensity", shadow: "let moods steer {pos} choices and the room",
+      edge: "grow by giving {pos} intensity one direction", drains: "get drained by flatness and having to hide what {sub} feel",
+      threats: "risk running hot until {sub} crash" } },
+};
+const PRON = { they: { sub: "they", obj: "them", pos: "their", self: "themselves" }, you: { sub: "you", obj: "you", pos: "your", self: "yourself" } };
+const side = v => Math.abs(v) < 0.75 ? null : v > 0 ? "pos" : "neg";
+function pole(d, v, f, who) {
+  const k = side(v);
+  return k ? POLES[d][k][f].replace(/\{(sub|obj|pos|self)\}/g, (_, t) => PRON[who][t]) : null;
+}
+// The difference in one or two sentences: "They work behind the scenes…. You step out front…."
+function differ(p, q, d, f) {
+  const D = DIMS[d], they = pole(d, q.v[d], f, "they"), you = pole(d, p.v[d], f, "you");
+  if (side(q.v[d]) === side(p.v[d])) return `They go further toward ${D[side(q.v[d])]} than you: they ${they}.`;
+  const mid = who => `${who} sit in between on ${D.name}, with a bit of both.`;
+  return (they ? `They ${they}.` : mid("They")) + " " + (you ? `You ${you}.` : mid("You"));
+}
+function compareSheet(p, f) {
+  const items = contrasts(p).map(({ d, q }) => {
+    const D = DIMS[d];
+    const theirs = f === "threats" ? bullets((q.threats || []).map(third)) : f === "drains" ? bullets(sents(third(q.drains))) : `<p>${third(q[f] || "")}</p>`;
+    return `<article class="cmp-item">
+      <div class="cmp-head"><b style="color:${q.color}">${q.name}</b>
+        <span>${D.name}: ${q.name} ${lean(q.v[d], D)}, ${p.name} ${lean(p.v[d], D)}</span></div>
+      ${axis(D, p, q, d)}
+      <p class="lead">${differ(p, q, d, f)}</p>
+      <details class="more"><summary>${q.name}’s ${FIELDS[f].toLowerCase()} in full</summary>${theirs}</details>
+      <button class="link" data-go="arch:${q.id}">Read all of ${q.name} →</button>
+    </article>`;
+  }).join("");
+  return `<h3>${FIELDS[f]}: how far-off archetypes differ</h3>
+    <p class="hint">You as ${p.name}, next to the ${p.layer === "E" ? "Element" : "Form"} furthest from you on each of the four axes. Dots show where each one sits.</p>${items}`;
+}
+
+// ---------- Archetype cards (used on Home and in the library) ----------
+// s: scores, to show the extra shadow lines those scores earn. interactive: show "Not me" toggles.
+function archCards(p, s, interactive) {
+  const shadows = [{ key: p.id + ":main", text: p.shadow }].concat(
+    s ? (p.variants || []).filter(v => v.when(s)).map(v => ({ key: p.id + ":v" + p.variants.indexOf(v), text: v.text })) : []);
+  const plus = POWER[p.plus[0]], minus = POWER[p.minus[0]];
+  const shadowHtml = shadows.map(sh => interactive
+    ? `<div class="shadow-line ${state.notme[sh.key] ? "off" : ""}"><p class="txt">${sh.text}</p><button class="nm" data-nm="${sh.key}" aria-pressed="${!!state.notme[sh.key]}">${state.notme[sh.key] ? "Not me ✓" : "Not me"}</button></div>`
+    : `<div class="shadow-line"><p class="txt">${sh.text}</p></div>`).join("");
+  const c = { color: p.color };
+  return [
+    card("Gift", leadBody(p.gift), { ...c, cmp: p.id + ":gift" }),
+    card("Shadow", `<div class="stack">${shadowHtml}</div>`, { ...c, cmp: p.id + ":shadow" }),
+    p.edge ? card("Edge", leadBody(p.edge), { ...c, cmp: p.id + ":edge" }) : "",
+    p.drains ? card("What drains you", bullets(sents(p.drains)), { ...c, cmp: p.id + ":drains" }) : "",
+    p.threats ? card("Watch out for", bullets(p.threats), { ...c, cmp: p.id + ":threats" }) : "",
+    card("People", `
+      <div class="rel"><span class="kicker">Complements you</span><button class="rel-name" style="--qc:${plus.color}" data-go="arch:${plus.id}">${plus.name}</button><p>${p.plus[1]}</p></div>
+      <div class="rel"><span class="kicker">Throws you off</span><button class="rel-name" style="--qc:${minus.color}" data-go="arch:${minus.id}">${minus.name}</button><p>${p.minus[1]}</p></div>`, c),
+  ].join("");
+}
+
+// ---------- Home ----------
+const CLOSE_GAP = 1.0; // below this distance gap, the top two powers count as a close call
+function pcard(r, layer, label) {
+  const v = state.view[layer], p = r[v].p, other = r[1 - v].p;
+  const close = r[1].d - r[0].d < CLOSE_GAP;
+  const lead = close ? "Close call with" : v ? "Top match was" : "With a pull toward";
+  return `<div class="pcard" style="--pc:${p.color}">
+    <span class="kicker">${label}${v ? " · runner-up" : ""}</span>
+    <span class="name">${p.name}</span>
+    <span class="tl">${p.tagline}</span>
+    <span class="pull">${lead} ${other.name}</span>
+    <button class="swap" data-swap="${layer}">${v ? "Back to " + other.name : "Not quite? Try " + other.name}</button>
+  </div>`;
+}
+function seg(el, fm, L) {
+  return `<div class="seg" role="tablist">${[["E", el, "With people"], ["F", fm, "In what you do"]].map(([k, p, l]) =>
+    `<button role="tab" aria-selected="${L === k}" class="${L === k ? "on" : ""}" data-seg="${k}" style="--pc:${p.color}"><span class="seg-l">${l}</span><b>${p.name}</b></button>`).join("")}</div>`;
+}
+function welcome() {
+  const n = Object.keys(state.answers).length, other = isOther();
+  return topbar(other ? nameOf() : "Element &amp; Form") + `<main class="screen fade">
+    <section class="hero">
+      <p class="kicker">${other ? `Test for ${nameOf()}` : "Element &amp; Form"}</p>
+      <h2 class="display big">What do you bend?</h2>
       <p class="lede">${QUESTIONS.length} questions. You get two powers, what each one costs you, and where you’d grow if you stopped avoiding it.</p>
-      <div class="layers">
-        <div class="layer"><b>Element</b><span>How you are with people</span></div>
-        <div class="layer"><b>Form</b><span>How you act, and how the world lands on you</span></div>
-      </div>
-      <p class="hint">Answer for how you usually are, not how you feel today. There are no good or bad answers. Results are saved anonymously to help improve the quiz.</p>
-      ${lastLine}
-      <div class="btn-row">
-        <button class="btn" id="start">${done ? "Retake" : Object.keys(state.answers).length ? "Continue" : "Begin"}</button>
-        ${done ? `<button class="btn ghost" id="last">See my result</button><button class="btn ghost" id="myplan">My plan</button>` : ""}
-      </div>
-      <p class="orbit">${names}</p>
+    </section>
+    <div class="layers">
+      <div class="layer"><b>Element</b><span>How you are with people</span></div>
+      <div class="layer"><b>Form</b><span>How you act, and how the world lands on you</span></div>
+    </div>
+    <div class="btn-col">
+      ${n ? `<button class="btn" data-act="continue">Continue · ${n} of ${QUESTIONS.length} answered</button>` : `<button class="btn" data-act="${other ? "continue" : "newtest"}">Begin</button>`}
+      ${other ? `<button class="btn ghost" data-prof="me">Switch back to you</button>` : `<button class="btn ghost" data-go="archetypes">Browse the archetypes</button>`}
+    </div>
+    <p class="hint">${other ? `Answer the way you think ${nameOf()} usually is.` : "Answer for how you usually are, not how you feel today."} There are no good or bad answers. Results are saved anonymously to help improve the quiz.</p>
+  </main>`;
+}
+function ensureHistory(r) {
+  if (!state.sid) { state.sid = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); save(); }
+  const lastRun = state.history[state.history.length - 1];
+  if (!lastRun || lastRun.sid !== state.sid) {
+    state.history.push({ sid: state.sid, date: new Date().toISOString().slice(0, 10), e: r.er[0].p.id, f: r.fr[0].p.id });
+    if (state.history.length > 20) state.history.shift();
+    save();
+  }
+}
+function renderHome() {
+  if (!isDone(state)) return welcome();
+  const r = resultOf(); cur = r; ensureHistory(r);
+  const { el, fm, er, fr, s } = r, cb = comboOf(el, fm);
+  const L = store.layer === "F" ? "F" : "E", p = L === "E" ? el : fm;
+  return topbar(isOther() ? nameOf() : "Home") + `<main class="screen fade">
+    ${isOther() ? `<div class="banner"><span>You’re viewing ${nameOf()}’s result.</span><button class="link" data-prof="me">Switch to you</button></div>` : ""}
+    <section class="hero">
+      <p class="kicker">${possessive()} power</p>
+      <h2 class="display combo">${cb.name}</h2>
+      <p class="pair"><span class="dot" style="--pc:${el.color}"></span>${el.name} × <span class="dot" style="--pc:${fm.color}"></span>${fm.name}</p>
+      ${cb.tagline ? `<p class="lede">${cb.tagline}</p>` : ""}
+      ${cb.blend ? more(cb.blend, 2) : ""}
+    </section>
+    <div class="reveal">${pcard(er, "E", "With people")}${pcard(fr, "F", "In what you do")}</div>
+    ${seg(el, fm, L)}
+    ${archCards(p, s, true)}
+    <button class="btn ghost" data-go="grow">${ICON.grow}Ways to grow as ${p.name}</button>
+    ${feedback(el, fm)}
+    ${under(s)}
+  </main>`;
+}
+
+// ---------- Archetype library ----------
+function renderArchetypes() {
+  const r = isDone(state) ? resultOf() : null;
+  const tile = p => `<button class="tile" data-go="arch:${p.id}" style="--pc:${p.color}">
+    ${r && (r.el === p || r.fm === p) ? `<span class="badge">${nameOf()}</span>` : ""}
+    <b>${p.name}</b><span class="tl">${p.tagline}</span></button>`;
+  return topbar("Archetypes") + `<main class="screen fade">
+    <p class="hint">Every result is one Element and one Form. Tap any of them to read it in full.</p>
+    <div class="sec-title"><h2>Elements</h2><p class="hint">How you are with people</p></div>
+    <div class="tiles">${ELEMENTS.map(tile).join("")}</div>
+    <div class="sec-title"><h2>Forms</h2><p class="hint">How you act, and how the world lands on you</p></div>
+    <div class="tiles">${FORMS.map(tile).join("")}</div>
+  </main>`;
+}
+function renderArch(p) {
+  const r = isDone(state) ? resultOf() : null, mine = r && (r.el === p || r.fm === p);
+  const E = p.layer === "E";
+  const combos = (E ? FORMS.map(f => [p, f]) : ELEMENTS.map(e => [e, p])).map(([e, f]) => {
+    const cb = comboOf(e, f), partner = E ? f : e;
+    return `<div class="combo-row"><b>${cb.name}</b><span>with ${partner.name}${cb.tagline ? " · " + cb.tagline : ""}</span></div>`;
+  }).join("");
+  const ways = (p.amps || []).map(a => `<li><b>${a.name}.</b> ${a.summit}</li>`).join("");
+  const grows = p.paths.map(a => `<li><b>${a.name}.</b> ${a.summit}</li>`).join("");
+  return topbar(E ? "Element" : "Form", "archetypes") + `<main class="screen fade">
+    <section class="hero">
+      <p class="kicker">${E ? "Element · How you are with people" : "Form · How you act, and how the world lands on you"}</p>
+      <h2 class="display combo" style="color:${p.color}">${p.name}</h2>
+      <p class="lede">${p.tagline}</p>
+      ${mine ? `<span class="badge">${isOther() ? nameOf() + "’s" : "Your"} ${E ? "Element" : "Form"}</span>` : ""}
+    </section>
+    ${archCards(p, mine ? r.s : null, false)}
+    ${ways ? card("Ways to amplify it", `<ul class="bullets">${ways}</ul>`, { color: p.color }) : ""}
+    ${card("Ways to grow past it", `<ul class="bullets">${grows}</ul>`, { color: p.color })}
+    <details class="card more-card" style="--pc:${p.color}"><summary class="card-h"><h3>All ${E ? FORMS.length : ELEMENTS.length} combinations</h3></summary><div class="stack" style="margin-top:12px">${combos}</div></details>
+  </main>`;
+}
+
+// ---------- Grow ----------
+const KINDS = {
+  p: { list: "paths", label: "Growth path", off: "This is me", on: "This is me ✓" },
+  a: { list: "amps", label: "Amplify", off: "I want this", on: "I want this ✓" },
+};
+function checkItem(key, text, cls) {
+  const on = !!(state.checks && state.checks[key]);
+  return `<button class="check ${on ? "on" : ""} ${cls || ""}" data-ck="${key}" aria-pressed="${on}"><span class="box"></span><span class="txt">${text}</span></button>`;
+}
+function checklist(items, prefix) { return `<ul class="checks">${items.map((t, j) => `<li>${checkItem(prefix + j, t)}</li>`).join("")}</ul>`; }
+function pathKeys(path, key) { return (path.steps || []).map((_, j) => key + ":s" + j).concat(key + ":goal"); }
+function ladder(p, path, k, kind = "p") {
+  const key = p.id + ":" + kind + k;
+  return `<ul class="checks">${(path.steps || []).map((st, j) => `<li>${checkItem(key + ":s" + j, st)}</li>`).join("")}<li>${checkItem(key + ":goal", "Goal: " + path.summit, "goal")}</li></ul>`;
+}
+function pathCard(p, path, k, kind = "p") {
+  const K = KINDS[kind], key = p.id + ":" + kind + k, open = !!state.avoid[key];
+  const all = pathKeys(path, key), done = all.filter(x => state.checks[x]).length;
+  return `<div class="path ${open ? "open" : ""}" style="--pc:${p.color}">
+    <div class="path-top"><div><h4>${path.pattern || path.strength || path.name}</h4>
+      <p class="sub">${K.label}: ${path.name}${open ? ` · ${done} of ${all.length} done` : ""}</p></div>
+      <button class="avoid" data-av="${key}" aria-pressed="${open}">${open ? K.on : K.off}</button></div>
+    ${open ? `<div class="progress"><i style="width:${(done / all.length) * 100}%"></i></div>${ladder(p, path, k, kind)}` : `<p class="sub">Goal: ${path.summit}</p>`}
+  </div>`;
+}
+// Every path the person picked, as { p, path, k, kind, key }, optionally for one power only.
+function chosenPaths(onlyPower, s) {
+  const out = [];
+  for (const key of Object.keys(state.avoid).filter(x => state.avoid[x])) {
+    const m = key.match(/^(\w+):([pa])(\d+)$/);
+    if (!m || !POWER[m[1]] || (onlyPower && m[1] !== onlyPower.id)) continue;
+    const p = POWER[m[1]], path = (p[KINDS[m[2]].list] || [])[Number(m[3])];
+    if (!path || (s && path.when && !path.when(s))) continue;
+    out.push({ p, path, k: Number(m[3]), kind: m[2], key });
+  }
+  return out.sort((x, y) => (x.kind === y.kind ? x.k - y.k : x.kind === "a" ? -1 : 1));
+}
+function renderGrow() {
+  if (!isDone(state)) return topbar("Grow") + `<main class="screen fade">
+    <section class="hero"><p class="kicker">${possessive()} plan</p><h2 class="display big">Grow</h2>
+      <p class="lede">Finish the test to get ways to lean into your gifts and step past the patterns that hold you back.</p></section>
+    <button class="btn" data-act="${isStarted(state) || isOther() ? "continue" : "newtest"}">${isStarted(state) ? "Continue the test" : "Take the test"}</button>
+  </main>`;
+  const r = resultOf(); cur = r;
+  const { el, fm, s } = r, L = store.layer === "F" ? "F" : "E", p = L === "E" ? el : fm;
+  const picked = chosenPaths(null, s).filter(c => c.p === el || c.p === fm);
+  const keys = picked.flatMap(c => pathKeys(c.path, c.key)), doneN = keys.filter(k => state.checks[k]).length;
+  const growPaths = p.paths.map((path, k) => [path, k]).filter(([path]) => !path.when || path.when(s));
+  return topbar("Grow") + `<main class="screen fade">
+    <section class="hero">
+      <p class="kicker">${possessive()} plan · ${comboOf(el, fm).name}</p>
+      <p class="hint">Pick the paths that fit, then tick off steps as you go. It’s all saved on this device.</p>
+    </section>
+    ${picked.length ? `<div class="stats"><div class="stat"><b>${picked.length}</b><span>paths picked</span></div><div class="stat"><b>${doneN} / ${keys.length}</b><span>steps done</span></div></div>` : ""}
+    ${seg(el, fm, L)}
+    ${p.week ? card("Start this week", checklist(p.week, p.id + ":w"), { color: p.color }) : ""}
+    ${p.amps ? `<div class="sec-title"><h2>Amplify your gift</h2><p class="hint">Lean into what ${p.name} is already good at. Tap “I want this” to get steps toward a goal.</p></div>
+      ${p.amps.map((path, k) => pathCard(p, path, k, "a")).join("")}` : ""}
+    <div class="sec-title"><h2>Where you could grow</h2><p class="hint">Patterns that often come with ${p.name}. Tap “This is me” on any that fit to get small steps toward a goal.</p></div>
+    ${growPaths.map(([path, k]) => pathCard(p, path, k)).join("")}
+    ${p.year ? card("Over the next year", checklist(p.year, p.id + ":y"), { color: p.color }) : ""}
+  </main>`;
+}
+
+// ---------- Profiles ----------
+function renderProfiles() {
+  const ids = ["me"].concat(Object.keys(store.profiles).filter(k => k !== "me"));
+  const row = id => {
+    const s = store.profiles[id], r = isDone(s) ? resultOf(s) : null, on = id === store.active;
+    const label = id === "me" ? "You" : esc(s.label || "Someone");
+    const sub = r ? `${comboOf(r.el, r.fm).name} · ${r.el.name} × ${r.fm.name}` : isStarted(s) ? "Test in progress" : "No test yet";
+    return `<div class="prow ${on ? "on" : ""}">
+      <button class="prow-main" data-prof="${id}"><span class="avatar" style="--pc:${r ? r.el.color : "var(--line)"}">${label.charAt(0).toUpperCase()}</span>
+        <span class="prow-text"><b>${label}</b><span>${sub}</span></span></button>
+      ${on ? `<span class="badge">Viewing</span>` : ""}
+      ${id !== "me" ? `<button class="icon-btn" data-del="${id}" aria-label="Delete ${label}">${ICON.trash}</button>` : ""}
     </div>`;
-  document.getElementById("start").onclick = () => {
-    if (done) state = retakeState();
-    go("quiz");
   };
-  const last = document.getElementById("last");
-  if (last) last.onclick = () => go("result");
-  const myplan = document.getElementById("myplan");
-  if (myplan) myplan.onclick = () => go("plan");
+  const past = state.history.slice(-6).reverse().map(h => {
+    const pe = POWER[h.e], pf = POWER[h.f];
+    return `<li>${pe && pf ? `<b>${comboOf(pe, pf).name}</b> · ${pe.name} × ${pf.name}` : `${h.e} × ${h.f}`} · ${h.date}</li>`;
+  }).join("");
+  return topbar("Profiles") + `<main class="screen fade">
+    <p class="hint">Tests you take for other people are saved as their own profiles. Their results only show on Home and Grow while you’re viewing them.</p>
+    <div class="plist">${ids.map(row).join("")}</div>
+    <button class="btn" data-act="newtest">${ICON.plus}Take a new test</button>
+    ${card("Past results" + (isOther() ? ` for ${nameOf()}` : ""), past ? `<ul class="bullets">${past}</ul>` : `<p class="hint">Nothing yet.</p>`)}
+    ${card("Back up " + (isOther() ? nameOf() + "’s" : "your") + " results", `
+      <p class="hint">Results and plans are saved on this device only. Phones can clear saved site data if you don’t visit for a few weeks, so keep a save link somewhere safe. Opening it restores this profile on any device.</p>
+      <button class="btn ghost" data-act="link">Copy save link</button><p class="copied" id="linkmsg"></p>`)}
+  </main>`;
+}
+
+// ---------- New test sheet ----------
+function whoSheet() {
+  const me = store.profiles.me, meDone = isDone(me);
+  return `<h3>Who’s this test for?</h3>
+    <button class="choice" data-act="who-me"><b>Me</b><span>${meDone ? "Retake it. Your plan and ticked steps stay." : isStarted(me) ? "Pick up where you left off." : "Find your Element and Form."}</span></button>
+    ${isOther() ? `<button class="choice" data-act="who-again"><b>${nameOf()} again</b><span>Retake ${nameOf()}’s test.</span></button>` : ""}
+    <button class="choice" data-act="who-other"><b>Someone else</b><span>Answer the way you think they are. It’s saved as its own profile, separate from yours.</span></button>
+    <div class="field" id="otherform" hidden>
+      <label for="pname">Their first name or a nickname</label>
+      <input id="pname" class="nick" maxlength="30" autocomplete="off" placeholder="e.g. Alex">
+      <button class="btn" data-act="who-start">Start their test</button>
+    </div>`;
+}
+function startQuiz(retake) {
+  if (retake || isDone(state)) state = retakeState();
+  const first = QUESTIONS.findIndex(q => state.answers[q.id] === undefined);
+  state.i = first < 0 ? 0 : first;
+  go("quiz");
+}
+function openSheet(html) {
+  sheet.innerHTML = `<div class="sheet-back" data-act="close"></div><div class="sheet-panel" role="dialog" aria-modal="true">
+    <div class="grab"></div><button class="icon-btn sheet-x" data-act="close" aria-label="Close">${ICON.x}</button>${html}</div>`;
+  sheet.hidden = false; root.classList.add("locked");
+}
+function closeSheet() { sheet.hidden = true; sheet.innerHTML = ""; root.classList.remove("locked"); }
+
+// ---------- Restore ----------
+function renderRestore() {
+  if (!pendingRestore) return go("home");
+  root.style.setProperty("--c", "#c4b5ff"); root.style.removeProperty("--c2");
+  const fresh = pendingRestore.q === QV, other = pendingRestore.o;
+  app.innerHTML = `<main class="screen fade" style="padding-top:12vh">
+    <p class="kicker">Saved results</p>
+    <h2 class="display big">Load ${other ? esc(pendingRestore.n || "their") + "’s" : "your"} saved results?</h2>
+    <p class="lede">${other ? `This loads into the profile for ${esc(pendingRestore.n || "them")}, and replaces it if it already exists.` : "This replaces your results and plan saved on this device. Other profiles stay as they are."}</p>
+    ${fresh ? "" : `<p class="hint">The quiz has changed since this link was made. The plan and progress will load, but the quiz needs retaking.</p>`}
+    <div class="btn-col"><button class="btn" data-act="restore-yes">Load</button><button class="btn ghost" data-act="restore-no">Cancel</button></div>
+  </main>`;
 }
 
 // ---------- Quiz ----------
@@ -1251,282 +1823,58 @@ function optionOrder(q) {
   }
   return idx;
 }
-
 function renderQuiz() {
   root.style.setProperty("--c", "#c4b5ff"); root.style.removeProperty("--c2");
-  const q = QUESTIONS[state.i];
-  const n = QUESTIONS.length;
-  const cur = state.answers[q.id];
-  let body;
-  if (q.kind === "scale") {
-    body = `
-      <div class="scale">${SCALE_VALUES.map((v, k) => `<button class="opt ${cur === v ? "on" : ""}" data-v="${v}" aria-label="${k + 1} of 5">${k + 1}</button>`).join("")}</div>
-      <div class="scale-ends"><span>${q.ends[0]}</span><span>${q.ends[1]}</span></div>`;
-  } else {
-    body = `<div class="opts">${optionOrder(q).map(k => `<button class="opt ${cur === k ? "on" : ""}" data-k="${k}">${q.options[k][0]}</button>`).join("")}</div>`;
-  }
+  const q = QUESTIONS[state.i], n = QUESTIONS.length, cur = state.answers[q.id];
+  const body = q.kind === "scale"
+    ? `<div class="scale">${SCALE_VALUES.map((v, k) => `<button class="opt ${cur === v ? "on" : ""}" data-v="${v}" aria-label="${k + 1} of 5">${k + 1}</button>`).join("")}</div>
+       <div class="scale-ends"><span>${q.ends[0]}</span><span>${q.ends[1]}</span></div>`
+    : `<div class="opts">${optionOrder(q).map(k => `<button class="opt ${cur === k ? "on" : ""}" data-k="${k}">${q.options[k][0]}</button>`).join("")}</div>`;
   app.innerHTML = `
-    <div class="top">
-      <button class="back" id="back" aria-label="Previous question" ${state.i === 0 ? "" : ""}>←</button>
+    <header class="qtop">
+      <button class="icon-btn" data-act="qback" aria-label="Previous question">${ICON.back}</button>
       <div class="bar"><i style="width:${(state.i / n) * 100}%"></i></div>
       <span class="count">${state.i + 1}/${n}</span>
-    </div>
-    <div class="fade" style="display:flex;flex-direction:column;gap:22px;padding-top:4vh">
+      <button class="icon-btn" data-act="qclose" aria-label="Save and close">${ICON.x}</button>
+    </header>
+    <main class="screen fade" style="gap:20px;padding-top:4vh">
+      ${isOther() ? `<p class="hint">Answering for <b>${nameOf()}</b>. Pick what they’d usually do.</p>` : ""}
       ${state.note ? `<p class="hint">${state.note}</p>` : ""}
       ${q.flavor ? `<span class="tag">Just for fun</span>` : ""}
       <p class="prompt">${q.prompt}</p>
       ${body}
-    </div>`;
-  document.getElementById("back").onclick = () => {
-    if (state.i === 0) return go("intro");
-    state.i--; save(); renderQuiz();
-  };
-  app.querySelectorAll(".opt").forEach(b => b.onclick = () => {
-    const val = q.kind === "scale" ? Number(b.dataset.v) : Number(b.dataset.k);
-    state.answers[q.id] = val;
-    delete state.note;
-    app.querySelectorAll(".opt").forEach(x => x.classList.toggle("on", x === b));
-    save();
-    setTimeout(() => {
-      // Go to the next unanswered question, wrapping to any earlier gaps; show the result once all are answered.
-      const missing = j => state.answers[QUESTIONS[j].id] === undefined;
-      let next = QUESTIONS.findIndex((_, j) => j > state.i && missing(j));
-      if (next < 0) next = QUESTIONS.findIndex((_, j) => missing(j));
-      if (next >= 0) { state.i = next; save(); renderQuiz(); window.scrollTo(0, 0); }
-      else go("result");
-    }, 220);
-  });
+    </main>`;
+}
+function answer(b) {
+  const q = QUESTIONS[state.i];
+  state.answers[q.id] = q.kind === "scale" ? Number(b.dataset.v) : Number(b.dataset.k);
+  delete state.note;
+  app.querySelectorAll(".opt").forEach(x => x.classList.toggle("on", x === b));
+  save();
+  setTimeout(() => {
+    // Go to the next unanswered question, wrapping to any earlier gaps; show the result once all are answered.
+    const missing = j => state.answers[QUESTIONS[j].id] === undefined;
+    let next = QUESTIONS.findIndex((_, j) => j > state.i && missing(j));
+    if (next < 0) next = QUESTIONS.findIndex((_, j) => missing(j));
+    if (next >= 0) { state.i = next; save(); renderQuiz(); window.scrollTo(0, 0); }
+    else { store.layer = "E"; go("home"); }
+  }, 220);
 }
 
-// ---------- Result ----------
-function renderResult() {
-  const s = scoreAnswers(state.answers);
-  const er = rank(s, "E"), fr = rank(s, "F");
-  state.view = state.view || { E: 0, F: 0 };
-  const el = er[state.view.E].p, fm = fr[state.view.F].p;
-  cur = { el, fm, er, fr, s };
-  if (!state.sid) { state.sid = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); save(); }
-  const lastRun = state.history[state.history.length - 1];
-  if (!lastRun || lastRun.sid !== state.sid) {
-    state.history.push({ sid: state.sid, date: new Date().toISOString().slice(0, 10), e: er[0].p.id, f: fr[0].p.id });
-    if (state.history.length > 20) state.history.shift();
-    save();
-  }
-  root.style.setProperty("--c", el.color); root.style.setProperty("--c2", fm.color);
-  const cb = comboOf(el, fm);
-
-  app.innerHTML = `
-    <div class="fade hero">
-      <span class="eyebrow">Your power</span>
-      <h1 class="combo-name">${cb.name}</h1>
-      <p class="pair"><span style="color:${el.color}">${el.name}</span> × <span style="color:${fm.color}">${fm.name}</span></p>
-      ${cb.tagline ? `<p class="lede">${cb.tagline}</p>` : ""}
-      ${cb.blend ? `<p class="blend">${cb.blend}</p>` : ""}
-    </div>
-    <div class="fade" style="display:flex;flex-direction:column;gap:16px">
-      <div class="reveal">
-        ${card(er, "E", "With people")}
-        ${card(fr, "F", "In what you do")}
-      </div>
-      <div class="btn-row"><button class="btn" id="toplan">My plan</button><button class="btn ghost" id="link">Copy my save link</button></div>
-      <p class="copied" id="linkmsg"></p>
-    </div>
-    <nav class="jump"><a href="#element">With people · ${el.name}</a><a href="#form">In what you do · ${fm.name}</a></nav>
-    ${section(el, "With people", "Element · How you are with people", s, "element")}
-    ${section(fm, "In what you do", "Form · How you act, and how the world lands on you", s, "form")}
-    ${feedback(el, fm)}
-    ${under(s)}
-    <div class="btn-row"><button class="btn ghost" id="retake">Retake the quiz</button></div>`;
-
-  app.querySelectorAll("[data-nm]").forEach(b => b.onclick = () => {
-    const k = b.dataset.nm; state.notme[k] = !state.notme[k]; save();
-    b.closest(".shadow-line").classList.toggle("off", !!state.notme[k]);
-    b.textContent = state.notme[k] ? "Not me ✓" : "Not me";
-    queueSend();
-  });
-  app.querySelectorAll("[data-av]").forEach(b => b.onclick = () => {
-    const k = b.dataset.av; state.avoid[k] = !state.avoid[k]; save();
-    const card = b.closest(".path");
-    card.classList.toggle("open", !!state.avoid[k]);
-    card.querySelector(".steps").hidden = !state.avoid[k];
-    b.textContent = state.avoid[k] ? b.dataset.on : b.dataset.off;
-    queueSend();
-  });
-  app.querySelectorAll("[data-rate]").forEach(b => b.onclick = () => {
-    const [layer, v] = b.dataset.rate.split(":"); state.rate[layer] = Number(v); save();
-    app.querySelectorAll(`[data-rate^="${layer}:"]`).forEach(x => x.classList.toggle("on", x === b));
-    queueSend();
-  });
-  app.querySelectorAll("[data-swap]").forEach(b => b.onclick = () => {
-    state.view[b.dataset.swap] ^= 1; save(); renderResult(); queueSend();
-  });
-  const nick = document.getElementById("nick");
-  nick.oninput = () => { state.name = nick.value.slice(0, 40); save(); queueSend(); };
-  document.getElementById("copy").onclick = () => copyResults(el, fm, er, fr, s);
-  document.getElementById("toplan").onclick = () => go("plan");
-  document.getElementById("link").onclick = () => copyLink(document.getElementById("linkmsg"));
-  bindChecks();
-  queueSend();
-  document.getElementById("retake").onclick = () => { state = retakeState(); go("quiz"); };
-}
-
-// ---------- Checklists ----------
-function checkItem(key, text, cls) {
-  const on = !!(state.checks && state.checks[key]);
-  return `<button class="check ${on ? "on" : ""} ${cls || ""}" data-ck="${key}" aria-pressed="${on}"><span class="box"></span><span class="txt">${text}</span></button>`;
-}
-function listBlock(title, items, prefix) {
-  return `<div class="block"><span class="eyebrow">${title}</span><ul class="checks">${items.map((t, j) => `<li>${checkItem(prefix + j, t)}</li>`).join("")}</ul></div>`;
-}
-function ladder(p, path, k, kind = "p") {
-  const key = p.id + ":" + kind + k;
-  return `<ol class="ladder">${(path.steps || []).map((st, j) => `<li>${checkItem(key + ":s" + j, st)}</li>`).join("")}<li>${checkItem(key + ":goal", "Goal: " + path.summit, "goal")}</li></ol>`
-    + (path.steps ? "" : `<p class="soon">Smaller steps toward this goal are coming in the next draft.</p>`);
-}
-function bindChecks(after) {
-  app.querySelectorAll("[data-ck]").forEach(b => b.onclick = () => {
-    const k = b.dataset.ck;
-    state.checks[k] = !state.checks[k];
-    if (!state.checks[k]) delete state.checks[k];
-    save();
-    if (after) return after();
-    b.classList.toggle("on", !!state.checks[k]);
-    b.setAttribute("aria-pressed", String(!!state.checks[k]));
-  });
-}
-
-// ---------- Plan ----------
-function renderPlan() {
-  if (Object.keys(state.answers).length !== QUESTIONS.length) return go("intro");
-  const s = scoreAnswers(state.answers);
-  const er = rank(s, "E"), fr = rank(s, "F");
-  const el = er[state.view.E].p, fm = fr[state.view.F].p;
-  root.style.setProperty("--c", el.color); root.style.setProperty("--c2", fm.color);
-  const block = (p, label) => {
-    const chosen = chosenPaths(p, s);
-    const paths = chosen.length ? chosen.map(({ path, k, kind, key }) => {
-      const all = (path.steps || []).map((_, j) => key + ":s" + j).concat(key + ":goal");
-      const done = all.filter(x => state.checks[x]).length;
-      return `<div class="path open"><h4>${path.pattern || path.strength || path.name}</h4>
-        <p class="summit"><b>${KINDS[kind].label}</b>${path.name} · ${done} of ${all.length} done</p>${ladder(p, path, k, kind)}</div>`;
-    }).join("") : `<p class="hint">You haven’t picked any paths for ${p.name} yet. Open your result and tap “I want this” or “This is me” on the ones that fit.</p>`;
-    return `<section class="section" style="--pc:${p.color}">
-      <div class="shead"><span class="eyebrow">${label}</span><h2>${p.name}</h2></div>
-      <div class="block"><span class="eyebrow">Your paths</span>${paths}</div>
-      ${p.week ? listBlock("Start this week", p.week, p.id + ":w") : ""}
-      ${p.year ? listBlock("Over the next year", p.year, p.id + ":y") : ""}
-    </section>`;
-  };
-  const past = state.history.slice(-6).reverse().map(h => {
-    const pe = POWER[h.e], pf = POWER[h.f];
-    const pair = `${pe ? pe.name : h.e} × ${pf ? pf.name : h.f}`;
-    return `<span>${pe && pf ? `<b>${comboOf(pe, pf).name}</b> · ` : ""}${pair} · ${h.date}</span>`;
-  }).join("");
-  app.innerHTML = `
-    <div class="fade plan-top">
-      <span class="eyebrow">Your plan</span>
-      <h1 class="combo-name" style="font-size:clamp(48px,13vw,72px)">${comboOf(el, fm).name}</h1>
-      <p class="pair"><span style="color:${el.color}">${el.name}</span> × <span style="color:${fm.color}">${fm.name}</span></p>
-      <p class="muted">Tick things off as you go. Your plan is saved in this browser.</p>
-      <div class="btn-row"><button class="btn ghost" id="back">← My result</button><button class="btn" id="link">Copy my save link</button></div>
-      <p class="copied" id="linkmsg"></p>
-    </div>
-    ${block(el, "With people · Element")}
-    ${block(fm, "In what you do · Form")}
-    <details><summary>Past results</summary><div class="history" style="margin-top:12px">${past}</div></details>
-    <p class="hint">Phones can clear saved site data if you don’t visit for a few weeks. Keep your save link somewhere safe to restore your results and progress on any device.</p>`;
-  document.getElementById("back").onclick = () => go("result");
-  document.getElementById("link").onclick = () => copyLink(document.getElementById("linkmsg"));
-  bindChecks(() => { const y = window.scrollY; renderPlan(); window.scrollTo(0, y); });
-}
-
-// Below this distance gap, the top two powers count as a close call.
-const CLOSE_GAP = 1.0;
-function card(r, layer, label) {
-  const v = state.view[layer], p = r[v].p, other = r[1 - v].p;
-  const close = r[1].d - r[0].d < CLOSE_GAP;
-  const lead = close ? "Close call with" : v ? "Your top match was" : "With a pull toward";
-  return `<div class="pcard" style="--pc:${p.color}">
-    <span class="eyebrow">${label}${v ? " · runner-up" : ""}</span>
-    <span class="name">${p.name}</span>
-    <span class="tl">${p.tagline}</span>
-    <span class="pull">${lead} ${other.name}</span>
-    <button class="swap" data-swap="${layer}">${v ? "Back to " + other.name : "Not quite? Read " + other.name}</button>
-  </div>`;
-}
-
-function section(p, label, sub, s, id) {
-  const shadows = [{ key: p.id + ":main", text: p.shadow }].concat(
-    (p.variants || []).map((v, k) => ({ key: p.id + ":v" + k, text: v.text, show: v.when(s) })).filter(v => v.show));
-  const plus = POWER[p.plus[0]], minus = POWER[p.minus[0]];
-  return `<section class="section" id="${id || label.toLowerCase()}" style="--pc:${p.color}">
-    <div class="shead"><span class="eyebrow">${label} · ${sub}</span><h2>${p.name}</h2><p class="muted">${p.tagline}</p></div>
-    <div class="block"><span class="eyebrow">Gift</span><p>${p.gift}</p></div>
-    <div class="block"><span class="eyebrow">Shadow</span>
-      ${shadows.map(sh => `<div class="shadow-line ${state.notme[sh.key] ? "off" : ""}"><p>${sh.text}</p><button class="nm" data-nm="${sh.key}">${state.notme[sh.key] ? "Not me ✓" : "Not me"}</button></div>`).join("")}
-    </div>
-    ${p.edge ? `<div class="block"><span class="eyebrow">Edge</span><p>${p.edge}</p></div>` : ""}
-    ${p.amps ? `<div class="block"><span class="eyebrow">Amplify your gift</span>
-      <p class="hint">Ways to lean into what you’re already good at. Tap “I want this” on any that pull at you, and you’ll get steps toward a goal.</p>
-      ${p.amps.map((path, k) => pathCard(p, path, k, "a")).join("")}
-    </div>` : ""}
-    <div class="block"><span class="eyebrow">Where you could grow</span>
-      <p class="hint">Patterns that often come with ${p.name}. Tap “This is me” on any that fit, and you’ll get steps that build, one at a time, toward a goal.</p>
-      ${p.paths.map((path, k) => [path, k]).filter(([path]) => !path.when || path.when(s)).map(([path, k]) => pathCard(p, path, k)).join("")}
-    </div>
-    ${p.week ? listBlock("Start this week", p.week, p.id + ":w") : ""}
-    ${p.year ? listBlock("Over the next year", p.year, p.id + ":y") : ""}
-    ${p.drains ? `<div class="block"><span class="eyebrow">What drains you</span><p>${p.drains}</p></div>` : ""}
-    ${p.threats ? `<div class="block"><span class="eyebrow">Watch out for</span><ul class="plain">${p.threats.map(t => `<li>${t}</li>`).join("")}</ul></div>` : ""}
-    <div class="duo">
-      <div class="rel plus"><span class="eyebrow">Complements you</span><b style="color:${plus.color}">${plus.name}</b><p>${p.plus[1]}</p></div>
-      <div class="rel"><span class="eyebrow">Throws you off</span><b style="color:${minus.color}">${minus.name}</b><p>${p.minus[1]}</p></div>
-    </div>
-  </section>`;
-}
-
-// kind "p" = growth path (works on the shadow), kind "a" = amplify path (builds on the gift).
-const KINDS = {
-  p: { list: "paths", label: "Growth path", off: "This is me", on: "This is me ✓" },
-  a: { list: "amps", label: "Amplify", off: "I want this", on: "I want this ✓" },
-};
-function pathCard(p, path, k, kind = "p") {
-  const K = KINDS[kind], key = p.id + ":" + kind + k, open = !!state.avoid[key];
-  return `<div class="path ${open ? "open" : ""}">
-    <div class="path-top"><div><h4>${path.pattern || path.strength || path.name}</h4><p class="summit"><b>${K.label}</b>${path.name}</p></div>
-    <button class="avoid" data-av="${key}" data-on="${K.on}" data-off="${K.off}">${open ? K.on : K.off}</button></div>
-    <div class="steps" ${open ? "" : "hidden"}>${ladder(p, path, k, kind)}</div>
-  </div>`;
-}
-// Every path the person picked, as { p, path, k, kind, key }, optionally for one power only.
-function chosenPaths(onlyPower, s) {
-  const out = [];
-  for (const key of Object.keys(state.avoid).filter(x => state.avoid[x])) {
-    const m = key.match(/^(\w+):([pa])(\d+)$/);
-    if (!m || !POWER[m[1]] || (onlyPower && m[1] !== onlyPower.id)) continue;
-    const p = POWER[m[1]], path = (p[KINDS[m[2]].list] || [])[Number(m[3])];
-    if (!path || (s && path.when && !path.when(s))) continue;
-    out.push({ p, path, k: Number(m[3]), kind: m[2], key });
-  }
-  return out.sort((x, y) => (x.kind === y.kind ? x.k - y.k : x.kind === "a" ? -1 : 1));
-}
-
+// ---------- Feedback and scores ----------
 function feedback(el, fm) {
-  const row = (layer, p) => `<div class="rate"><span>How right is <b style="color:${p.color}">${p.name}</b> for you?</span>
-    <div class="chips">${[1, 2, 3, 4, 5].map(v => `<button class="chip ${state.rate[layer] === v ? "on" : ""}" data-rate="${layer}:${v}">${v}</button>`).join("")}</div></div>`;
-  return `<div class="feedback">
-    <h3>Is it right?</h3>
+  const row = (layer, p) => `<div class="field"><span>How right is <b style="color:${p.color}">${p.name}</b>${isOther() ? ` for ${nameOf()}` : " for you"}?</span>
+    <div class="chips">${[1, 2, 3, 4, 5].map(v => `<button class="chip ${state.rate[layer] === v ? "on" : ""}" data-rate="${layer}:${v}" aria-pressed="${state.rate[layer] === v}">${v}</button>`).join("")}</div></div>`;
+  return card("Is it right?", `
     ${row("E", el)}${row("F", fm)}
-    <div class="rate"><label for="nick">Your first name (optional)</label>
-      <input id="nick" class="nick" maxlength="40" autocomplete="given-name" value="${(state.name || "").replace(/"/g, "&quot;")}" placeholder="Leave blank to stay anonymous"></div>
-    <p class="hint">1 is “not me at all”, 5 is “this is so me.” Your ratings, any lines you marked “Not me”, and the paths you avoid are saved with your result.</p>
-    <div class="btn-row"><button class="btn" id="copy">Copy my result</button></div>
-    <p class="copied" id="copied"></p>
-  </div>`;
+    <p class="hint">1 is “not me at all”, 5 is “this is so me.” Ratings, lines marked “Not me”, and picked paths are saved with the result.</p>
+    ${isOther() ? "" : `<div class="field"><label for="nick">Your first name (optional)</label>
+      <input id="nick" class="nick" maxlength="40" autocomplete="given-name" value="${esc(state.name || "")}" placeholder="Leave blank to stay anonymous"></div>`}
+    <button class="btn ghost" data-act="copy">Copy result as text</button>
+    <p class="copied" id="copied"></p>`);
 }
-
 function under(s) {
-  return `<details><summary>Under the hood: your eight scores</summary><div class="dims">
+  return `<details class="hood"><summary>Under the hood: the eight scores</summary><div class="dims">
     ${Object.entries(DIMS).map(([k, d]) => {
       const v = s[k], left = v < 0 ? 50 + (v / 2) * 50 : 50, width = Math.abs(v / 2) * 50;
       return `<div class="dim" style="--dc:${d.layer === "E" ? "var(--c)" : "var(--c2)"}">
@@ -1535,6 +1883,55 @@ function under(s) {
     }).join("")}
   </div></details>`;
 }
+
+// ---------- Taps ----------
+const ACTIONS = {
+  newtest: () => openSheet(whoSheet()),
+  continue: () => startQuiz(false),
+  close: () => closeSheet(),
+  "who-me": () => { useProfile("me"); startQuiz(isDone(state)); },
+  "who-again": () => startQuiz(true),
+  "who-other": () => { const f = sheet.querySelector("#otherform"); f.hidden = false; f.querySelector("input").focus(); },
+  "who-start": () => {
+    const v = sheet.querySelector("#pname").value.trim();
+    if (!v) return sheet.querySelector("#pname").focus();
+    useProfile(newProfile(v)); startQuiz(false);
+  },
+  qback: () => { if (state.i === 0) return go("home"); state.i--; save(); renderQuiz(); },
+  qclose: () => go("home"),
+  link: () => copyLink(document.getElementById("linkmsg")),
+  copy: () => copyResults(cur.el, cur.fm, cur.er, cur.fr, cur.s),
+  "restore-yes": () => { const sc = applyCode(pendingRestore); pendingRestore = null; go(sc); },
+  "restore-no": () => { pendingRestore = null; go("home"); },
+};
+function onTap(e) {
+  const b = e.target.closest("button, [data-act]");
+  if (!b) return;
+  const d = b.dataset;
+  if (d.act && ACTIONS[d.act]) return ACTIONS[d.act](b);
+  if (d.go) return go(d.go);
+  if (b.classList.contains("opt")) return answer(b);
+  if (d.cmp) { const [id, f] = d.cmp.split(":"); return openSheet(compareSheet(POWER[id], f)); }
+  if (d.seg) { store.layer = d.seg; save(); return rerender(); }
+  if (d.swap) { state.view[d.swap] ^= 1; save(); return rerender(); }
+  if (d.prof) { useProfile(d.prof); return go("home"); }
+  if (d.del) {
+    const s = store.profiles[d.del];
+    if (!confirm(`Delete ${s.label || "this"} profile? Their results and plan will be gone from this device.`)) return;
+    if (store.active === d.del) useProfile("me");
+    delete store.profiles[d.del]; save(); return rerender();
+  }
+  if (d.nm) { state.notme[d.nm] = !state.notme[d.nm]; save(); queueSend(); return rerender(); }
+  if (d.av) { state.avoid[d.av] = !state.avoid[d.av]; save(); queueSend(); return rerender(); }
+  if (d.ck) { state.checks[d.ck] = !state.checks[d.ck]; if (!state.checks[d.ck]) delete state.checks[d.ck]; save(); return rerender(); }
+  if (d.rate) {
+    const [layer, v] = d.rate.split(":"); state.rate[layer] = Number(v); save(); queueSend();
+    app.querySelectorAll(`[data-rate^="${layer}:"]`).forEach(x => x.classList.toggle("on", x === b));
+  }
+}
+app.onclick = onTap; tabs.onclick = onTap; sheet.onclick = onTap;
+app.oninput = e => { if (e.target.id === "nick") { state.name = e.target.value.slice(0, 40); save(); queueSend(); } };
+sheet.onkeydown = e => { if (e.key === "Enter" && e.target.id === "pname") ACTIONS["who-start"](); if (e.key === "Escape") closeSheet(); };
 
 // ---------- Saving results (Google Apps Script web app; blank = off) ----------
 const ENDPOINT = "https://script.google.com/macros/s/AKfycbxsHyarP6_NYwieyhXuwo2-Ka2QY8OIfrDJjl0jYERIfElupOaT16R2qTtNO22nsvbK/exec";
@@ -1545,8 +1942,8 @@ function payload() {
   const combo = comboOf(el, fm).name;
   return {
     combo,
-    // version notes which layers the person switched to their runner-up (ratings then apply to that power)
-    id: state.sid, name: state.name || "", version: "v4" + (state.view.E ? "+E" : "") + (state.view.F ? "+F" : ""),
+    // version notes which layers were switched to the runner-up (+E/+F) and tests taken about someone else (+O)
+    id: state.sid, name: isOther() ? "" : state.name || "", version: "v4" + (state.view.E ? "+E" : "") + (state.view.F ? "+F" : "") + (isOther() ? "+O" : ""),
     element: er[0].p.name, elementPull: er[1].p.name, elementRating: state.rate.E || "",
     form: fr[0].p.name, formPull: fr[1].p.name, formRating: state.rate.F || "",
     notMe: Object.keys(state.notme).filter(k => state.notme[k]),
@@ -1570,7 +1967,7 @@ function copyResults(el, fm, er, fr, s) {
   const nm = Object.keys(state.notme).filter(k => state.notme[k]);
   const av = chosenPaths().map(c => (c.kind === "a" ? "+" : "") + c.path.name);
   const txt = [
-    `Element & Form result: ${comboOf(el, fm).name} (${el.name} × ${fm.name})`,
+    `Element & Form result${isOther() ? " for " + state.label : ""}: ${comboOf(el, fm).name} (${el.name} × ${fm.name})`,
     `Element: ${el.name} (pull toward ${er[1].p.name}), rated ${state.rate.E || "–"}/5`,
     `Form: ${fm.name} (pull toward ${fr[1].p.name}), rated ${state.rate.F || "–"}/5`,
     `Not me: ${nm.length ? nm.join(", ") : "none"}`,
@@ -1578,14 +1975,7 @@ function copyResults(el, fm, er, fr, s) {
     `Scores: ${Object.keys(DIMS).map(k => `${k}${s[k] >= 0 ? "+" : ""}${s[k].toFixed(2)}`).join(" ")}`,
     `Answers: ${QUESTIONS.map(q => state.answers[q.id]).join(",")}`,
   ].join("\n");
-  const msg = document.getElementById("copied");
-  const fallback = () => {
-    msg.innerHTML = `Copy this text:<textarea class="fallback" id="fb" readonly>${txt}</textarea>`;
-    const t = document.getElementById("fb"); t.focus(); t.select();
-  };
-  try {
-    navigator.clipboard.writeText(txt).then(() => { msg.textContent = "Copied. Paste it into a message."; }, fallback);
-  } catch (e) { fallback(); }
+  copyText(txt, document.getElementById("copied"), "Copied. Paste it into a message.");
 }
 
 render();
