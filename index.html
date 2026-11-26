@@ -752,6 +752,8 @@ function applyCode(d) {
   if (d.q === QV && d.a.length === QUESTIONS.length) {
     QUESTIONS.forEach((q, i) => { if (d.a[i] !== "-") state.answers[q.id] = Number(d.a[i]); });
     state.sid = d.s || null; state.view = d.w || { E: 0, F: 0 }; state.screen = "result";
+    const gap = QUESTIONS.findIndex(q => state.answers[q.id] === undefined);
+    if (gap >= 0) Object.assign(state, { screen: "quiz", i: gap, note: "Answer this to see your result." });
   }
 }
 let pendingRestore = null;
