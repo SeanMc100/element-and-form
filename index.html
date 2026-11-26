@@ -141,9 +141,17 @@ p { margin: 0; }
 .avoid { flex: none; background: none; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 13px; white-space: nowrap; }
 .path.open .avoid { background: var(--pc); color: var(--bg); border-color: var(--pc); }
 .ladder { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; }
-.ladder li { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 8px 0; border-top: 1px dashed var(--line); font-size: 15px; }
-.ladder li span { font-family: var(--mono); font-size: 12px; color: var(--pc); padding-top: 3px; }
-.ladder li.top-rung { font-weight: 600; }
+.ladder li { padding: 2px 0; border-top: 1px dashed var(--line); }
+.checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.check { display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left; background: none; border: 0; padding: 8px 0; font-size: 15px; line-height: 1.45; }
+.check .box { flex: none; width: 20px; height: 20px; margin-top: 1px; border: 1.5px solid var(--line); border-radius: 6px; display: grid; place-items: center; }
+.check.on .box { background: var(--pc, var(--c)); border-color: var(--pc, var(--c)); }
+.check.on .box::after { content: "✓"; color: var(--bg); font-size: 13px; font-weight: 700; }
+.check.on .txt { color: var(--muted); text-decoration: line-through; }
+.check.goal .txt { font-weight: 600; }
+.plan-top { display: flex; flex-direction: column; gap: 14px; }
+.history { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--muted); }
+.history b { color: var(--fg); font-weight: 500; }
 .soon { font-size: 14px; color: var(--muted); font-style: italic; }
 
 .duo { display: grid; grid-template-columns: 1fr; gap: 12px; }
@@ -412,6 +420,8 @@ const POWERS = [
     edge: "Your ease with people is a real advantage: you meet more people in a year than most do in five. Stay long enough for a few of them to become lifelong, and you get both the range and the roots. The same goes for work: your range plus one thing you stick with is a rare combination.",
     week: ["Pick one person from a group you drifted away from and reach out with an actual plan.", "Say yes to a second or third hangout with someone new instead of moving on."],
     drains: "Obligation for its own sake. Groups that expect you to always be there. Heavy situations with no way out.",
+    year: ["Pick one community, team or group and stay in it for a full year, through the boring stretches.", "Turn two easy friendships into close ones: regular plans, real conversations, showing up when it’s hard.", "Choose one direction for your work and give it long enough to compound, even when something newer looks exciting."],
+    threats: ["The fresh start. A new city, job or group will always feel lighter than the one you’re in, mostly because nobody there knows you yet.", "Friendships built only on fun. When good times are all you share, nothing holds it together when life gets hard.", "Calling it freedom when it’s avoidance. Leaving before you can be let down feels like independence, but it costs you the people and work that only come with time."],
     plus: ["threads", "They share your wide reach but tie it into something that lasts."],
     minus: ["blood", "Their loyalty can feel like a cage."],
     paths: [
@@ -542,6 +552,8 @@ const POWERS = [
     edge: "Intensity is fuel. Pointed at one thing on purpose, it’s how hard things get done. Left to the weather, it burns in every direction. The skill isn’t feeling less. It’s choosing where it goes.",
     week: ["When a strong feeling hits, name it before acting on it: “this is frustration, not a fact.”", "Write down what you’re fired up about this week and pick one thing to pour it into."],
     drains: "People who shrug at things that matter. Being told to calm down. Long stretches where nothing makes you feel anything.",
+    year: ["Build a reset routine (sleep, movement, time alone) that you keep even on good weeks, so the lows hit softer.", "Pick one project or goal that matters to you and stay with it through every mood, so your intensity builds on itself instead of scattering.", "Learn your patterns: for a few months, note your mood next to your big decisions and see what your storms actually cost."],
+    threats: ["Decisions made at the peak or the bottom of a mood. Quitting, buying, sending, ending: they rarely look the same a day later.", "People and places that feed the storm: drama, chaos, anyone who needs you worked up.", "Running on intensity until you crash. Burnout often looks like passion right up until it doesn’t."],
     plus: ["void", "Their calm doesn’t flinch, and it gives you room to blow through."],
     minus: ["crystal", "Their rigid plans shatter in your weather, and they blame you for it."],
     paths: [
@@ -686,10 +698,69 @@ function rank(scores, layer) {
 
 <script>
 // ---------- State ----------
-const KEY = "ef.v4";
-let state = load() || { screen: "intro", i: 0, answers: {}, notme: {}, avoid: {}, rate: {} };
-function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+// Everything lives in this browser's storage under one stable key. QV is the question-set version:
+// when questions change, quiz answers reset but the plan (paths, ticks, history) is kept.
+const KEY = "ef.state", QV = 4;
+function freshState() {
+  return { qv: QV, screen: "intro", i: 0, answers: {}, notme: {}, avoid: {}, rate: {}, checks: {}, history: [], view: { E: 0, F: 0 } };
+}
+// Start a new quiz but keep the person's plan, progress, history and name.
+function retakeState() {
+  return Object.assign(freshState(), { screen: "quiz", avoid: state.avoid, checks: state.checks, history: state.history, name: state.name });
+}
+function load() {
+  let s = null;
+  try {
+    s = JSON.parse(localStorage.getItem(KEY));
+    if (!s) { s = JSON.parse(localStorage.getItem("ef.v4")); if (s) s.qv = 4; }
+  } catch (e) {}
+  if (!s) return freshState();
+  s = Object.assign(freshState(), s);
+  if (s.qv !== QV) Object.assign(s, { qv: QV, screen: "intro", i: 0, answers: {}, notme: {}, rate: {}, view: { E: 0, F: 0 }, sid: null, seed: null });
+  return s;
+}
+function save() { try { if (state.screen !== "restore") localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+let state = load();
+
+// ---------- Save link (restores results and plan on any device) ----------
+function saveCode() {
+  const on = o => Object.keys(o || {}).filter(k => o[k]);
+  const d = { q: QV, s: state.sid, a: QUESTIONS.map(q => state.answers[q.id] ?? "-").join(""), v: on(state.avoid), c: on(state.checks), w: state.view };
+  return btoa(JSON.stringify(d)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function readCode(code) {
+  try {
+    const d = JSON.parse(atob(code.replace(/-/g, "+").replace(/_/g, "/")));
+    return d && typeof d.a === "string" ? d : null;
+  } catch (e) { return null; }
+}
+function applyCode(d) {
+  const keep = { history: state.history, name: state.name };
+  state = Object.assign(freshState(), keep);
+  (d.v || []).forEach(k => state.avoid[k] = true);
+  (d.c || []).forEach(k => state.checks[k] = true);
+  if (d.q === QV && d.a.length === QUESTIONS.length) {
+    QUESTIONS.forEach((q, i) => { if (d.a[i] !== "-") state.answers[q.id] = Number(d.a[i]); });
+    state.sid = d.s || null; state.view = d.w || { E: 0, F: 0 }; state.screen = "result";
+  }
+}
+let pendingRestore = null;
+if (location.hash.startsWith("#r=")) {
+  pendingRestore = readCode(location.hash.slice(3));
+  window.history.replaceState(null, "", location.pathname + location.search);
+  if (pendingRestore) state.screen = "restore";
+}
+function copyText(txt, msg, done) {
+  const fallback = () => {
+    msg.innerHTML = `Copy this:<textarea class="fallback" readonly>${txt}</textarea>`;
+    const t = msg.querySelector("textarea"); t.focus(); t.select();
+  };
+  try { navigator.clipboard.writeText(txt).then(() => { msg.textContent = done; }, fallback); } catch (e) { fallback(); }
+}
+function copyLink(msg) {
+  copyText(location.origin + location.pathname + "#r=" + saveCode(), msg,
+    "Link copied. Keep it in your notes or send it to yourself. Opening it restores your results and plan on any device.");
+}
 const app = document.getElementById("app");
 const root = document.documentElement;
 const SCALE_VALUES = [-2, -1, 0, 1, 2];
@@ -699,7 +770,25 @@ function go(screen) { state.screen = screen; save(); render(); window.scrollTo(0
 function render() {
   if (state.screen === "quiz") return renderQuiz();
   if (state.screen === "result") return renderResult();
+  if (state.screen === "plan") return renderPlan();
+  if (state.screen === "restore") return renderRestore();
   return renderIntro();
+}
+
+function renderRestore() {
+  if (!pendingRestore) return go("intro");
+  root.style.setProperty("--c", "#c4b5ff"); root.style.removeProperty("--c2");
+  const fresh = pendingRestore.q === QV;
+  app.innerHTML = `
+    <div class="fade" style="display:flex;flex-direction:column;gap:20px;padding-top:8vh">
+      <span class="eyebrow">Saved results</span>
+      <h2>Load your saved results?</h2>
+      <p class="lede">This replaces any results and plan saved in this browser.</p>
+      ${fresh ? "" : `<p class="hint">The quiz has changed since this link was made. Your plan and progress will load, but you’ll need to retake the quiz.</p>`}
+      <div class="btn-row"><button class="btn" id="yes">Load</button><button class="btn ghost" id="no">Cancel</button></div>
+    </div>`;
+  document.getElementById("yes").onclick = () => { applyCode(pendingRestore); pendingRestore = null; go(state.screen); };
+  document.getElementById("no").onclick = () => { pendingRestore = null; state.screen = "intro"; go("intro"); };
 }
 
 // ---------- Intro ----------
@@ -719,16 +808,18 @@ function renderIntro() {
       <p class="hint">Answer for how you usually are, not how you feel today. There are no good or bad answers. Results are saved anonymously to help improve the quiz.</p>
       <div class="btn-row">
         <button class="btn" id="start">${done ? "Retake" : Object.keys(state.answers).length ? "Continue" : "Begin"}</button>
-        ${done ? `<button class="btn ghost" id="last">See my result</button>` : ""}
+        ${done ? `<button class="btn ghost" id="last">See my result</button><button class="btn ghost" id="myplan">My plan</button>` : ""}
       </div>
       <p class="orbit">${names}</p>
     </div>`;
   document.getElementById("start").onclick = () => {
-    if (done) state = { screen: "quiz", i: 0, answers: {}, notme: {}, avoid: {}, rate: {} };
+    if (done) state = retakeState();
     go("quiz");
   };
   const last = document.getElementById("last");
   if (last) last.onclick = () => go("result");
+  const myplan = document.getElementById("myplan");
+  if (myplan) myplan.onclick = () => go("plan");
 }
 
 // ---------- Quiz ----------
@@ -795,6 +886,12 @@ function renderResult() {
   const el = er[state.view.E].p, fm = fr[state.view.F].p;
   cur = { el, fm, er, fr, s };
   if (!state.sid) { state.sid = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); save(); }
+  const lastRun = state.history[state.history.length - 1];
+  if (!lastRun || lastRun.sid !== state.sid) {
+    state.history.push({ sid: state.sid, date: new Date().toISOString().slice(0, 10), e: er[0].p.id, f: fr[0].p.id });
+    if (state.history.length > 20) state.history.shift();
+    save();
+  }
   root.style.setProperty("--c", el.color); root.style.setProperty("--c2", fm.color);
 
   app.innerHTML = `
@@ -804,6 +901,8 @@ function renderResult() {
         ${card(er, "E", "Element")}
         ${card(fr, "F", "Form")}
       </div>
+      <div class="btn-row"><button class="btn" id="toplan">My plan</button><button class="btn ghost" id="link">Copy my save link</button></div>
+      <p class="copied" id="linkmsg"></p>
     </div>
     <nav class="jump"><a href="#element">Element · ${el.name}</a><a href="#form">Form · ${fm.name}</a></nav>
     ${section(el, "Element", "How you are with people", s)}
@@ -837,8 +936,78 @@ function renderResult() {
   const nick = document.getElementById("nick");
   nick.oninput = () => { state.name = nick.value.slice(0, 40); save(); queueSend(); };
   document.getElementById("copy").onclick = () => copyResults(el, fm, er, fr, s);
+  document.getElementById("toplan").onclick = () => go("plan");
+  document.getElementById("link").onclick = () => copyLink(document.getElementById("linkmsg"));
+  bindChecks();
   queueSend();
-  document.getElementById("retake").onclick = () => { state = { screen: "quiz", i: 0, answers: {}, notme: {}, avoid: {}, rate: {} }; go("quiz"); };
+  document.getElementById("retake").onclick = () => { state = retakeState(); go("quiz"); };
+}
+
+// ---------- Checklists ----------
+function checkItem(key, text, cls) {
+  const on = !!(state.checks && state.checks[key]);
+  return `<button class="check ${on ? "on" : ""} ${cls || ""}" data-ck="${key}" aria-pressed="${on}"><span class="box"></span><span class="txt">${text}</span></button>`;
+}
+function listBlock(title, items, prefix) {
+  return `<div class="block"><span class="eyebrow">${title}</span><ul class="checks">${items.map((t, j) => `<li>${checkItem(prefix + j, t)}</li>`).join("")}</ul></div>`;
+}
+function ladder(p, path, k) {
+  const key = p.id + ":p" + k;
+  return `<ol class="ladder">${(path.steps || []).map((st, j) => `<li>${checkItem(key + ":s" + j, st)}</li>`).join("")}<li>${checkItem(key + ":goal", "Goal: " + path.summit, "goal")}</li></ol>`
+    + (path.steps ? "" : `<p class="soon">Smaller steps toward this goal are coming in the next draft.</p>`);
+}
+function bindChecks(after) {
+  app.querySelectorAll("[data-ck]").forEach(b => b.onclick = () => {
+    const k = b.dataset.ck;
+    state.checks[k] = !state.checks[k];
+    if (!state.checks[k]) delete state.checks[k];
+    save();
+    if (after) return after();
+    b.classList.toggle("on", !!state.checks[k]);
+    b.setAttribute("aria-pressed", String(!!state.checks[k]));
+  });
+}
+
+// ---------- Plan ----------
+function renderPlan() {
+  if (Object.keys(state.answers).length !== QUESTIONS.length) return go("intro");
+  const s = scoreAnswers(state.answers);
+  const er = rank(s, "E"), fr = rank(s, "F");
+  const el = er[state.view.E].p, fm = fr[state.view.F].p;
+  root.style.setProperty("--c", el.color); root.style.setProperty("--c2", fm.color);
+  const block = (p, label) => {
+    const chosen = p.paths.map((path, k) => [path, k]).filter(([path, k]) => state.avoid[p.id + ":p" + k] && (!path.when || path.when(s)));
+    const paths = chosen.length ? chosen.map(([path, k]) => {
+      const key = p.id + ":p" + k;
+      const all = (path.steps || []).map((_, j) => key + ":s" + j).concat(key + ":goal");
+      const done = all.filter(x => state.checks[x]).length;
+      return `<div class="path open"><h4>${path.pattern || path.name}</h4>
+        <p class="summit"><b>Growth path</b>${path.name} · ${done} of ${all.length} done</p>${ladder(p, path, k)}</div>`;
+    }).join("") : `<p class="hint">You haven’t picked any growth paths for ${p.name} yet. Open your result and tap “This is me” on the patterns that fit.</p>`;
+    return `<section class="section" style="--pc:${p.color}">
+      <div class="shead"><span class="eyebrow">${label}</span><h2>${p.name}</h2></div>
+      <div class="block"><span class="eyebrow">Your growth paths</span>${paths}</div>
+      ${p.week ? listBlock("Start this week", p.week, p.id + ":w") : ""}
+      ${p.year ? listBlock("Over the next year", p.year, p.id + ":y") : ""}
+    </section>`;
+  };
+  const past = state.history.slice(-6).reverse().map(h =>
+    `<span><b>${POWER[h.e] ? POWER[h.e].name : h.e} · ${POWER[h.f] ? POWER[h.f].name : h.f}</b> · ${h.date}</span>`).join("");
+  app.innerHTML = `
+    <div class="fade plan-top">
+      <span class="eyebrow">Your plan</span>
+      <h1 style="font-size:clamp(40px,11vw,60px)">${el.name} · ${fm.name}</h1>
+      <p class="muted">Tick things off as you go. Your plan is saved in this browser.</p>
+      <div class="btn-row"><button class="btn ghost" id="back">← My result</button><button class="btn" id="link">Copy my save link</button></div>
+      <p class="copied" id="linkmsg"></p>
+    </div>
+    ${block(el, "Element")}
+    ${block(fm, "Form")}
+    <details><summary>Past results</summary><div class="history" style="margin-top:12px">${past}</div></details>
+    <p class="hint">Phones can clear saved site data if you don’t visit for a few weeks. Keep your save link somewhere safe to restore your results and progress on any device.</p>`;
+  document.getElementById("back").onclick = () => go("result");
+  document.getElementById("link").onclick = () => copyLink(document.getElementById("linkmsg"));
+  bindChecks(() => { const y = window.scrollY; renderPlan(); window.scrollTo(0, y); });
 }
 
 // Below this distance gap, the top two powers count as a close call.
@@ -871,8 +1040,10 @@ function section(p, label, sub, s) {
       <p class="hint">Patterns that often come with ${p.name}. Tap “This is me” on any that fit, and you’ll get steps that build, one at a time, toward a goal.</p>
       ${p.paths.map((path, k) => [path, k]).filter(([path]) => !path.when || path.when(s)).map(([path, k]) => pathCard(p, path, k)).join("")}
     </div>
-    ${p.week ? `<div class="block"><span class="eyebrow">Start this week</span><ul class="plain">${p.week.map(w => `<li>${w}</li>`).join("")}</ul></div>` : ""}
+    ${p.week ? listBlock("Start this week", p.week, p.id + ":w") : ""}
+    ${p.year ? listBlock("Over the next year", p.year, p.id + ":y") : ""}
     ${p.drains ? `<div class="block"><span class="eyebrow">What drains you</span><p>${p.drains}</p></div>` : ""}
+    ${p.threats ? `<div class="block"><span class="eyebrow">Watch out for</span><ul class="plain">${p.threats.map(t => `<li>${t}</li>`).join("")}</ul></div>` : ""}
     <div class="duo">
       <div class="rel plus"><span class="eyebrow">Complements you</span><b style="color:${plus.color}">${plus.name}</b><p>${p.plus[1]}</p></div>
       <div class="rel"><span class="eyebrow">Throws you off</span><b style="color:${minus.color}">${minus.name}</b><p>${p.minus[1]}</p></div>
@@ -882,9 +1053,7 @@ function section(p, label, sub, s) {
 
 function pathCard(p, path, k) {
   const key = p.id + ":p" + k, open = !!state.avoid[key];
-  const steps = path.steps
-    ? `<ol class="ladder">${path.steps.map((st, j) => `<li><span>${j + 1}</span>${st}</li>`).join("")}<li class="top-rung"><span>★</span>Goal: ${path.summit}</li></ol>`
-    : `<ol class="ladder"><li class="top-rung"><span>★</span>Goal: ${path.summit}</li></ol><p class="soon">Smaller steps toward this goal are coming in the next draft.</p>`;
+  const steps = ladder(p, path, k);
   return `<div class="path ${open ? "open" : ""}">
     <div class="path-top"><div><h4>${path.pattern || path.name}</h4><p class="summit"><b>Growth path</b>${path.name}</p></div>
     <button class="avoid" data-av="${key}">${open ? "This is me ✓" : "This is me"}</button></div>
