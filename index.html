@@ -195,8 +195,9 @@ const DIMS = {
 const LAYER_DIMS = { E: ["R", "P", "B", "C"], F: ["T", "G", "H", "I"] };
 
 // ---------- Questions ----------
+// v3: no sliders; every option is a concrete situation. Options are shown in a shuffled order per person.
 const QUESTIONS = [
-  { id: "q1", prompt: "You get a last-minute invite tonight with people you only half know. What usually happens?", options: [
+  { id: "q1", prompt: "You get a last-minute invite tonight with people you’ve only met once or twice. What usually happens?", options: [
     ["I’m already putting shoes on", { T: 2, R: 1 }],
     ["I go if one person I like is going", { T: 0.5 }],
     ["I think about it until it’s too late", { T: -2 }],
@@ -211,22 +212,25 @@ const QUESTIONS = [
     ["Annoying, but I’ll have a new plan in ten minutes", { G: -1, T: 0.5 }],
     ["It throws me off more than I’d admit", { I: 2, G: 1 }],
     ["I already had a backup", { G: 2 }] ] },
-  { id: "q4", prompt: "Think about who you’d actually call at 2am in a real emergency. How many people is that?", options: [
-    ["One or two, and I know exactly who", { B: 2 }],
-    ["Three to five", { B: 1 }],
-    ["Honestly, a lot of people would pick up", { B: -1.5 }],
-    ["I’d probably handle it myself", { R: -1, B: 0.5 }] ] },
+  { id: "q4", prompt: "Which would hurt more to lose touch with?", options: [
+    ["My one closest friend, easily", { B: 2 }],
+    ["Honestly, both about the same", { B: 0 }],
+    ["My wider circle. That’s where most of my life happens", { B: -2 }] ] },
   { id: "q5", prompt: "In a group project, you usually end up as…", options: [
     ["The one presenting it", { P: 2 }],
     ["The one keeping everyone organized", { P: -1, G: 1 }],
     ["The one quietly doing the core work", { P: -2 }],
     ["Whatever’s needed. It changes every time", { P: 0, G: -1 }] ] },
-  { id: "q6", prompt: "Your favorite restaurant changes its entire menu.", options: [
-    ["Exciting. I’m trying the weirdest thing on it", { H: 2 }],
-    ["A little sad, but I’ll give it a shot", { H: 0 }],
-    ["I’ll find somewhere that still makes my old order", { H: -1.5 }],
-    ["I’ve ordered the same thing for years. This is a crisis", { H: -2, I: 0.5 }] ] },
-  { id: "q7", kind: "scale", dim: "I", prompt: "When something goes wrong in the morning, it colors my whole day.", ends: ["Never", "Always"] },
+  { id: "q6", prompt: "You have a week off and money for one trip. Where do you go?", options: [
+    ["Somewhere I’ve never been, and I’ll figure it out when I land", { H: 2, G: -1 }],
+    ["Somewhere new, with a rough plan", { H: 1 }],
+    ["Back to a place I already love", { H: -1.5 }],
+    ["The same trip I take every year. It’s tradition", { H: -2 }] ] },
+  { id: "q7", prompt: "Something small goes wrong in the morning: spilled coffee, a missed bus, a short text from someone. By lunch…", options: [
+    ["I’ve already forgotten about it", { I: -2 }],
+    ["It’s a funny story now", { I: -1 }],
+    ["I’m still a bit annoyed", { I: 1 }],
+    ["It’s set the tone for the whole day", { I: 2 }] ] },
   { id: "q8", prompt: "After a long week, your ideal Friday night is…", options: [
     ["Out with a big group", { R: 2 }],
     ["Dinner with one or two close friends", { R: 0, B: 1 }],
@@ -235,14 +239,14 @@ const QUESTIONS = [
   { id: "q9", prompt: "You’re hiring for a role. A close friend applied, but a stranger is slightly better on paper. You pick…", options: [
     ["The stranger, no question", { C: -2 }],
     ["The stranger, and I’d feel awful about it", { C: -1 }],
-    ["Probably my friend. I know they’d work hard", { C: 1 }],
+    ["My friend, and I’d feel a little guilty about it", { C: 1 }],
     ["My friend. Loyalty matters more than a small gap", { C: 2, B: 0.5 }] ] },
   { id: "f1", flavor: true, prompt: "Pick a place to stand.", options: [
     ["A mountaintop at dawn", { G: 1, I: -1 }],
     ["A city rooftop at night", { R: 1, H: 1 }],
     ["A shoreline as a storm rolls in", { I: 2, T: 1 }],
     ["A forest just after rain", { R: -1, C: 1 }] ] },
-  { id: "q10", prompt: "Think of the last big decision you made: a move, a job, a big purchase. How long did it take?", options: [
+  { id: "q10", prompt: "Think of the last time you chose between two good options, like a trip, a phone, or a place to live. How long did it take?", options: [
     ["I knew right away and just did it", { T: 2 }],
     ["A few days", { T: 0.5 }],
     ["Weeks: lists, research, asking around", { T: -1.5 }],
@@ -252,11 +256,11 @@ const QUESTIONS = [
     ["I say it when there’s a gap", { P: 0.5 }],
     ["I tell one person afterward and let them bring it up", { P: -1.5 }],
     ["I keep it to myself unless someone asks", { P: -2 }] ] },
-  { id: "q12", prompt: "A close friend moves across the country.", options: [
-    ["We’ll stay close. I’ll make sure of it", { B: 2, G: 1 }],
-    ["I’d miss them, and it would hit me for a long time", { B: 2, I: 1 }],
-    ["I’ll miss them, but life brings new people", { B: -0.5 }],
-    ["We’ll probably drift, and that’s okay", { B: -1.5, H: 0.5 }] ] },
+  { id: "q12", prompt: "When a close friend moves far away, what usually happens?", options: [
+    ["I put in the effort: regular calls, visits, whatever it takes", { B: 2, G: 0.5 }],
+    ["We drift, and I miss them more than I let on", { B: 1, I: 1 }],
+    ["We stay in touch when it comes up naturally", { B: -0.5 }],
+    ["We become occasional catch-ups, and that’s fine", { B: -1.5, H: 0.5 }] ] },
   { id: "q13", prompt: "How do you pack for a trip?", options: [
     ["A list, days in advance", { G: 2 }],
     ["A rough idea, packed the night before", { G: 0.5 }],
@@ -267,28 +271,37 @@ const QUESTIONS = [
     ["Every year or so", { H: 0.5 }],
     ["Only when something breaks", { H: -1 }],
     ["It’s been the same for years, and it’s perfect", { H: -2 }] ] },
-  { id: "q15", prompt: "Someone texts you: “hey, can we talk later?”", options: [
+  { id: "q15", prompt: "A close friend texts you: “hey, can we talk later?” No context.", options: [
     ["My stomach drops immediately", { I: 2 }],
     ["A little nervous, mostly curious", { I: 0.5 }],
     ["Okay, what’s up?", { I: -1.5 }],
     ["I assume it’s nothing and go back to what I was doing", { I: -2 }] ] },
-  { id: "q16", kind: "scale", dim: "R", prompt: "Being around people gives me energy rather than draining it.", ends: ["Not me", "Very me"] },
-  { id: "q17", prompt: "You’re choosing between two job offers. What actually decides it?", options: [
-    ["The numbers", { C: -2 }],
-    ["Whichever one I’d grow the most at", { C: -0.5, H: 1 }],
-    ["The people I’d be working with", { C: 1.5 }],
-    ["How I’d feel walking in there every morning", { C: 2 }] ] },
-  { id: "q18", kind: "scale", dim: "G", prompt: "I feel uneasy when I don’t know what the plan is.", ends: ["Not me", "Very me"] },
-  { id: "f2", flavor: true, prompt: "It’s 3am and you’re awake. What do you hear?", options: [
+  { id: "q16", prompt: "After a full day surrounded by people, you usually feel…", options: [
+    ["Wired. Ready for more", { R: 2 }],
+    ["Good, if they were the right people", { R: 0.5 }],
+    ["Ready for some quiet", { R: -1 }],
+    ["Completely drained", { R: -2 }] ] },
+  { id: "q17", prompt: "In an argument, what usually changes your mind?", options: [
+    ["Better evidence", { C: -2 }],
+    ["A point I hadn’t thought of", { C: -1 }],
+    ["Seeing how much it matters to them", { C: 1.5 }],
+    ["Realizing the argument is hurting us", { C: 2 }] ] },
+  { id: "q18", prompt: "A friend says, “let’s just see where the night goes.”", options: [
+    ["Perfect. The best nights start like that", { G: -2 }],
+    ["Sure, I’ll go with it", { G: -1 }],
+    ["Sure, but I’ll have an idea ready just in case", { G: 1 }],
+    ["I’d rather we pick something", { G: 2 }] ] },
+  { id: "f2", flavor: true, prompt: "Pick something to fall asleep to.", options: [
     ["Rain on the window", { I: -1, C: 1 }],
-    ["A city that never quite sleeps", { R: 1, T: 1 }],
+    ["A podcast or a video", { R: 1, T: 0.5 }],
     ["Total silence", { R: -2, I: -1 }],
-    ["My own thoughts, loud", { I: 2, R: -1 }] ] },
-  { id: "q19", prompt: "At a party where you know a few people, you spend most of the night…", options: [
+    ["Doesn’t matter. My thoughts are louder", { I: 2, R: -1 }] ] },
+  { id: "q19", prompt: "At a party with a few people you know and a lot you don’t, you spend most of the night…", options: [
     ["With the one or two people I came with", { R: -1 }],
-    ["In one long conversation with someone new", { R: 0.5, B: 0.5 }],
+    ["In one long conversation with someone", { R: 0, B: 0.5 }],
+    ["Making the rounds to everyone I know", { R: 1 }],
     ["Introducing people to each other", { R: 1, C: 0.5, P: -0.5 }],
-    ["Floating, a few minutes with everyone", { R: 1.5 }] ] },
+    ["Meeting as many new people as I can", { R: 2 }] ] },
   { id: "q20", prompt: "You get an idea for something you really want to make or do. When do you actually start?", options: [
     ["Same day. Usually within the hour", { T: 2 }],
     ["This week, once I’ve thought it through a bit", { T: 0.5 }],
@@ -311,25 +324,29 @@ const QUESTIONS = [
     ["I’m basically the same every day", { I: -2 }] ] },
   { id: "q24", prompt: "Your desk or workspace right now is…", options: [
     ["A system. Everything has a place", { G: 2 }],
+    ["Pretty organized", { G: 1 }],
     ["Organized chaos. I know where things are", { G: -0.5 }],
-    ["Depends on the week", { G: -1 }],
-    ["Honestly, a mess, and it doesn’t bother me", { G: -2 }] ] },
-  { id: "q25", kind: "scale", dim: "C", prompt: "When someone near me is upset, it’s hard to focus on anything else.", ends: ["Not me", "Very me"] },
+    ["A mess, and it doesn’t bother me", { G: -2 }] ] },
+  { id: "q25", prompt: "You have to give someone news they won’t want to hear. What matters most to you?", options: [
+    ["That it’s clear and accurate", { C: -2 }],
+    ["That they understand the reasons", { C: -1 }],
+    ["That they feel supported", { C: 1 }],
+    ["How they’ll feel afterward", { C: 2 }] ] },
   { id: "q26", prompt: "You’re traveling alone and have a free evening in a city you’ve never been to.", options: [
     ["Find an event or a bar and meet people", { R: 2 }],
     ["Message anyone I know who lives there", { R: 1, B: -0.5 }],
     ["Wander and explore on my own", { R: -1, H: 1 }],
     ["A good dinner alone with a book", { R: -2 }] ] },
-  { id: "q27", prompt: "How many people know what’s actually going on in your life right now?", options: [
-    ["One or two, and they know everything", { B: 2 }],
-    ["A handful know most of it", { B: 1 }],
-    ["Lots of people know a bit of it", { B: -1.5 }],
-    ["Honestly, nobody, and that’s fine", { B: -0.5, R: -1 }] ] },
+  { id: "q27", prompt: "Something big happens in your life, good or bad. What do you usually do?", options: [
+    ["Tell one or two people, and that’s it for a while", { B: 2 }],
+    ["Tell a handful of close friends", { B: 1 }],
+    ["Tell lots of people, or post about it", { B: -1.5, R: 0.5 }],
+    ["Keep it to myself until I’ve worked it out", { R: -1, P: -0.5 }] ] },
   { id: "q28", prompt: "In a heated conversation, you usually…", options: [
-    ["Say it in the moment, and sometimes regret it", { T: 2, I: 0.5 }],
-    ["Say it, but choose my words", { T: 0.5 }],
-    ["Need time to think, then come back to it", { T: -1.5 }],
-    ["Let it go rather than get into it", { T: -1, P: -0.5 }] ] },
+    ["Say exactly what I think in the moment, and sometimes regret it", { T: 2, I: 0.5 }],
+    ["Say what I think, but choose my words", { T: 0.5 }],
+    ["Take time to think, then come back to it", { T: -1.5 }],
+    ["Let it go rather than argue", { T: -1, P: -0.5 }] ] },
 ];
 
 // ---------- Powers ----------
@@ -418,18 +435,23 @@ const POWERS = [
 
   { id: "blood", layer: "E", name: "Blood", color: "#e65a70", v: { R: 0, P: 1, B: 2, C: 1.5 }, sig: ["B", "C"],
     tagline: "Your people are your people. Full stop.",
-    gift: "Fierce, protective loyalty. You’d go to war for the ones you love, and they know it.",
+    gift: "Fierce, protective loyalty. You’d go to war for the ones you love, and they know it. When you’re in someone’s corner they can feel it: you show up, you defend them when they’re not in the room, and you remember what matters to them.",
     shadow: "Your people’s problems become your problems. You give so much to the ones you love that a letdown from one of them lands like a wound, and you can carry their weight long after you should have set it down.",
     variants: [
       { when: s => s.R < -0.4 && s.B > 1, text: "“With me or against me.” You can draw a hard line between your people and everyone else, and outsiders feel it." },
       { when: s => s.I > 0.6 && s.H < -0.3, text: "Forgiving doesn’t come easily. A betrayal can stay with you for years." },
       { when: s => s.G > 0.6, text: "Protecting people can slide into controlling them. You may decide what’s best for someone before they’ve asked." } ],
+    edge: "Loyalty like yours is rare, and people build their lives around friends like you. The opening is to aim it on purpose: at the people who give it back, and at new people who haven’t earned it yet but could.",
+    week: ["Tell one of your people, in plain words, what they mean to you.", "Notice one relationship where you give far more than you get, and ask for something small back."],
+    drains: "Disloyalty, even small. People who talk about friends behind their backs. Watching someone you love get treated badly when you can’t step in.",
     plus: ["stone", "Equally loyal, and their cool head checks your heat."],
     minus: ["wind", "Their lightness reads as not caring."],
     paths: [
-      { name: "Letting people go", summit: "Let a relationship that’s run its course end without it becoming a war.", steps: ["Notice who you keep close out of loyalty rather than joy.", "Let one small slight go without mentioning it.", "Accept that a friend has other close friends.", "Release a relationship that’s been one-sided for a long time."] },
-      { name: "Forgiving", summit: "Forgive someone who doesn’t deserve it, for your own sake." },
-      { name: "Widening the circle", summit: "Bring someone new into your inner circle." } ] },
+      { name: "Letting your people carry you", summit: "Let the people you’d fight for fight for you, during a hard stretch.", steps: ["Accept help the next time it’s offered, without arguing.", "Tell one person about something that’s weighing on you.", "Ask a friend for a favor that actually costs them something.", "Let someone take care of you without paying it back right away."] },
+      { name: "Protecting without deciding for them", summit: "Back someone you love in a choice you’d never make yourself.", steps: ["Next time a friend has a problem, ask “do you want help or just to vent?”", "Hold back one piece of advice you’re sure is right.", "Let someone make a small mistake you could have prevented.", "Tell someone you disagree with their choice, then support it anyway."] },
+      { when: s => s.R < 0 || s.H < -0.3, name: "Letting people go", summit: "Let a relationship that’s run its course end without it becoming a war.", steps: ["Notice who you keep close out of loyalty rather than joy.", "Let one small slight go without mentioning it.", "Accept that a friend has other close friends.", "Release a relationship that’s been one-sided for a long time."] },
+      { when: s => s.I > 0.6 && s.H < -0.3, name: "Forgiving", summit: "Forgive someone who doesn’t deserve it, for your own sake." },
+      { when: s => s.R < 0, name: "Widening the circle", summit: "Bring someone new into your inner circle." } ] },
 
   { id: "threads", layer: "E", name: "Threads", color: "#eba9dc", v: { R: 1, P: -1.5, B: -1.5, C: 1 }, sig: ["B", "P"],
     tagline: "You’re how everyone met.",
@@ -503,14 +525,21 @@ const POWERS = [
 
   { id: "storm", layer: "F", name: "Storm", color: "#93a9d6", v: { T: 1, G: 0, H: 1, I: 2 }, sig: ["I", "T"],
     tagline: "You feel everything at full volume, and it moves you.",
-    gift: "Passion and conviction. When you care, things happen, and people can feel it.",
-    shadow: "Your weather becomes everyone’s weather. Highs and lows can steer your choices.",
+    gift: "Passion and conviction. When you care about something, it moves you, you move fast, and people feel the heat. Your feelings are information: you often sense what matters before you can explain why.",
+    shadow: "Your weather becomes everyone’s weather. When you’re up you’re unstoppable, and when you’re down it can steer your choices, your words, and the mood of the room.",
+    variants: [
+      { when: s => s.T > 0.6, text: "Your reactions arrive before your judgment does. Things said in the heat of the moment can take much longer to undo." },
+      { when: s => s.G < -0.3, text: "Your plans follow your mood. What felt essential on Monday can feel pointless by Friday." },
+      { when: s => s.C > 0.8, text: "Other people’s emotions hit you as hard as your own. A friend’s bad day can become yours." } ],
+    edge: "Intensity is fuel. Pointed at one thing on purpose, it’s how hard things get done. Left to the weather, it burns in every direction. The skill isn’t feeling less. It’s choosing where it goes.",
+    week: ["When a strong feeling hits, name it before acting on it: “this is frustration, not a fact.”", "Write down what you’re fired up about this week and pick one thing to pour it into."],
+    drains: "People who shrug at things that matter. Being told to calm down. Long stretches where nothing makes you feel anything.",
     plus: ["void", "Their calm doesn’t flinch, and it gives you room to blow through."],
     minus: ["crystal", "Their rigid plans shatter in your weather, and they blame you for it."],
     paths: [
       { name: "Riding the wave", summit: "Make every big decision on a calm day, not a stormy one.", steps: ["Name the feeling when it hits: “this is anger, not a fact.”", "Wait an hour before sending a heated message.", "Look back at your mood the last three times you made a rash call.", "Make it a rule: no big decisions in the middle of a storm."] },
-      { name: "Recovery habits", summit: "Have a reset routine you use before you need it." },
-      { name: "Channeling intensity", summit: "Pour a big feeling into something you make, and finish it." } ] },
+      { name: "Recovery habits", summit: "Have a reset routine you use before you need it.", steps: ["Notice the signs a storm is coming: bad sleep, hunger, a certain kind of day.", "Pick one reset that works for you: a walk, music, the gym, time alone.", "Use it on purpose after a hard day, not only once you’ve crashed.", "Build it into your week before you need it."] },
+      { name: "Channeling intensity", summit: "Pour a big feeling into something you make, and finish it.", steps: ["Write down what you feel instead of saying it in the moment.", "Turn a strong feeling into something small: a note, a sketch, a workout.", "Give your intensity to one project that matters to you.", "Finish something you started in a burst of feeling after the feeling has passed."] } ] },
 
   { id: "ice", layer: "F", name: "Ice", color: "#d6f2ff", v: { T: -1, G: 1, H: -0.5, I: -2 }, sig: ["I", "G"],
     tagline: "Calm when it counts, controlled when it matters.",
@@ -536,14 +565,21 @@ const POWERS = [
 
   { id: "iron", layer: "F", name: "Iron", color: "#d08f6d", v: { T: 1, G: 2, H: 0, I: 1.5 }, sig: ["G", "I"],
     tagline: "You decide, then you make it so.",
-    gift: "Drive and decisiveness. You build hard and fast, you hold a high bar, and you don’t quit.",
-    shadow: "You steamroll, including people and your own limits. Burnout is your blind spot.",
+    gift: "Drive and decisiveness. You decide what’s happening, then you make it happen. You hold a high bar, you build fast, and when things get hard you push harder instead of quitting.",
+    shadow: "You steamroll, people and your own limits included. Rest feels like something you earn after the work, and the work is never done.",
+    variants: [
+      { when: s => s.I > 0.8, text: "Pressure lives in your body. When things aren’t going your way, you can get sharp with people who didn’t cause it." },
+      { when: s => s.C < -0.6, text: "You can treat people as parts of the plan. They feel it, even when you’re right." },
+      { when: s => s.P > 0.6, text: "You’d rather do it yourself than watch someone do it slower, so you end up carrying everything." } ],
+    edge: "You have the rarest part: the will to finish. Add rest and other people and your output goes up, not down. Iron that never cools cracks.",
+    week: ["Pick a time to stop working one evening this week, and stop even if you’re mid-task.", "Hand one task to someone else and let them do it their way."],
+    drains: "Indecision. Meetings that end without a decision. People who say they’ll do something and don’t.",
     plus: ["ice", "They share your structure and cool your heat."],
     minus: ["quicksilver", "They keep changing the plan."],
     paths: [
       { name: "Rest as strategy", summit: "Take real time off with no work and no guilt.", steps: ["Stop at a set time one evening this week, even mid-task.", "Take one full day off with no work at all.", "Schedule rest before you need it, not after you crash.", "Take a full week away and notice that nothing collapses."] },
-      { name: "Asking instead of deciding", summit: "Let a group decide something you’d normally decide for them." },
-      { name: "Letting something be unfinished", summit: "Walk away from something that isn’t worth finishing." } ] },
+      { name: "Asking instead of deciding", summit: "Let a group decide something you’d normally decide for them.", steps: ["Ask “what do you think?” before giving your answer.", "Let someone else choose the plan for a night out.", "In a group decision, speak last instead of first.", "Hand a decision you care about to someone else, and back what they choose."] },
+      { name: "Letting something be unfinished", summit: "Walk away from something that isn’t worth finishing.", steps: ["Notice one task you’re finishing only because you started it.", "Drop something small that isn’t worth the effort.", "Leave a project at “good enough” on purpose.", "Walk away from a bigger commitment that no longer serves you."] } ] },
 
   { id: "time", layer: "F", name: "Time", color: "#dcbd7e", v: { T: -2, G: 0, H: -2, I: -1 }, sig: ["H", "T"],
     tagline: "You take the long view, and you’re usually right.",
@@ -618,7 +654,7 @@ function rank(scores, layer) {
 
 <script>
 // ---------- State ----------
-const KEY = "ef.v2";
+const KEY = "ef.v3";
 let state = load() || { screen: "intro", i: 0, answers: {}, notme: {}, avoid: {}, rate: {} };
 function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
@@ -664,6 +700,20 @@ function renderIntro() {
 }
 
 // ---------- Quiz ----------
+// Shuffle option display order per person (stable for that person), so answers never read as a best-to-worst scale.
+function optionOrder(q) {
+  if (!state.seed) { state.seed = Math.random().toString(36).slice(2); save(); }
+  const idx = q.options.map((_, k) => k);
+  let h = 0;
+  for (const ch of state.seed + q.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  for (let i = idx.length - 1; i > 0; i--) {
+    h = (Math.imul(h, 1103515245) + 12345) >>> 0;
+    const j = h % (i + 1);
+    [idx[i], idx[j]] = [idx[j], idx[i]];
+  }
+  return idx;
+}
+
 function renderQuiz() {
   root.style.setProperty("--c", "#c4b5ff"); root.style.removeProperty("--c2");
   const q = QUESTIONS[state.i];
@@ -675,7 +725,7 @@ function renderQuiz() {
       <div class="scale">${SCALE_VALUES.map((v, k) => `<button class="opt ${cur === v ? "on" : ""}" data-v="${v}" aria-label="${k + 1} of 5">${k + 1}</button>`).join("")}</div>
       <div class="scale-ends"><span>${q.ends[0]}</span><span>${q.ends[1]}</span></div>`;
   } else {
-    body = `<div class="opts">${q.options.map((o, k) => `<button class="opt ${cur === k ? "on" : ""}" data-k="${k}">${o[0]}</button>`).join("")}</div>`;
+    body = `<div class="opts">${optionOrder(q).map(k => `<button class="opt ${cur === k ? "on" : ""}" data-k="${k}">${q.options[k][0]}</button>`).join("")}</div>`;
   }
   app.innerHTML = `
     <div class="top">
@@ -740,7 +790,7 @@ function renderResult() {
     const card = b.closest(".path");
     card.classList.toggle("open", !!state.avoid[k]);
     card.querySelector(".steps").hidden = !state.avoid[k];
-    b.textContent = state.avoid[k] ? "I avoid this ✓" : "I avoid this";
+    b.textContent = state.avoid[k] ? "This is me ✓" : "This is me";
     queueSend();
   });
   app.querySelectorAll("[data-rate]").forEach(b => b.onclick = () => {
@@ -785,8 +835,8 @@ function section(p, label, sub, s) {
     </div>
     ${p.edge ? `<div class="block"><span class="eyebrow">Edge</span><p>${p.edge}</p></div>` : ""}
     <div class="block"><span class="eyebrow">Growth paths</span>
-      <p class="hint">Which of these do you avoid, even though you know it would change things? Tap it to open the ladder.</p>
-      ${p.paths.map((path, k) => pathCard(p, path, k)).join("")}
+      <p class="hint">Each path is something people like you tend to avoid. Tap “This is me” on the ones that fit, and the steps open.</p>
+      ${p.paths.map((path, k) => [path, k]).filter(([path]) => !path.when || path.when(s)).map(([path, k]) => pathCard(p, path, k)).join("")}
     </div>
     ${p.week ? `<div class="block"><span class="eyebrow">Start this week</span><ul class="plain">${p.week.map(w => `<li>${w}</li>`).join("")}</ul></div>` : ""}
     ${p.drains ? `<div class="block"><span class="eyebrow">What drains you</span><p>${p.drains}</p></div>` : ""}
@@ -804,7 +854,7 @@ function pathCard(p, path, k) {
     : `<p class="soon">The full ladder for this path is coming in the next draft.</p>`;
   return `<div class="path ${open ? "open" : ""}">
     <div class="path-top"><div><h4>${path.name}</h4><p class="summit"><b>Summit</b>${path.summit}</p></div>
-    <button class="avoid" data-av="${key}">${open ? "I avoid this ✓" : "I avoid this"}</button></div>
+    <button class="avoid" data-av="${key}">${open ? "This is me ✓" : "This is me"}</button></div>
     <div class="steps" ${open ? "" : "hidden"}>${steps}</div>
   </div>`;
 }
@@ -841,7 +891,7 @@ function payload() {
   const { el, fm, er, fr, s } = cur;
   return {
     // version notes which layers the person switched to their runner-up (ratings then apply to that power)
-    id: state.sid, name: state.name || "", version: "v2" + (state.view.E ? "+E" : "") + (state.view.F ? "+F" : ""),
+    id: state.sid, name: state.name || "", version: "v3" + (state.view.E ? "+E" : "") + (state.view.F ? "+F" : ""),
     element: er[0].p.name, elementPull: er[1].p.name, elementRating: state.rate.E || "",
     form: fr[0].p.name, formPull: fr[1].p.name, formRating: state.rate.F || "",
     notMe: Object.keys(state.notme).filter(k => state.notme[k]),
