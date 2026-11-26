@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1120">
+<meta name="build" content="20261126221945">
 <meta property="og:title" content="What do you bend?">
 <meta property="og:description" content="Find your Element and Form: two powers, what they cost you, and where you would grow.">
 </head>
@@ -2134,6 +2135,23 @@ function copyResults(el, fm, er, fr, s) {
 }
 
 render();
+// ---------- Auto update ----------
+// build-site.sh stamps each published build in <meta name="build">. Home-screen web apps keep serving an old copy,
+// so on launch and whenever the app comes back to the foreground, fetch the live page past every cache and reload
+// if it's a newer build. Answers and plans are already saved, so reloading loses nothing.
+const BUILD = (document.querySelector && document.querySelector('meta[name="build"]') || {}).content;
+function checkUpdate() {
+  if (!BUILD || !window.fetch) return;
+  fetch(location.pathname + "?check=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(html => {
+    const m = html.match(/<meta name="build" content="([^"]+)"/);
+    if (!m || m[1] === BUILD) return;
+    try { if (sessionStorage.getItem("ef.reloaded") === m[1]) return; sessionStorage.setItem("ef.reloaded", m[1]); } catch (e) {}
+    location.replace(location.pathname + "?v=" + m[1] + location.hash);
+  }).catch(() => {});
+}
+checkUpdate();
+document.addEventListener && document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkUpdate(); });
+
 </script>
 
 </body>
