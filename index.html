@@ -115,6 +115,7 @@ p { margin: 0; }
 .pcard .name { font-family: var(--display); font-size: clamp(34px, 10vw, 46px); line-height: 1; color: var(--pc); overflow-wrap: anywhere; }
 .pcard .tl { font-size: 14px; line-height: 1.4; }
 .pcard .pull { font-size: 12px; color: var(--muted); }
+.swap { align-self: flex-start; margin-top: 6px; background: none; border: 1px solid color-mix(in srgb, var(--pc) 45%, var(--line)); border-radius: 999px; padding: 6px 12px; font-size: 12.5px; color: var(--fg); }
 .jump { display: flex; gap: 8px; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; padding-block: 10px; background: var(--bg); }
 .jump a { flex: 1; text-align: center; text-decoration: none; color: var(--fg); border: 1px solid var(--line); border-radius: 999px; padding: 8px; font-size: 14px; }
 
@@ -231,11 +232,11 @@ const QUESTIONS = [
     ["Dinner with one or two close friends", { R: 0, B: 1 }],
     ["Home alone with something I love", { R: -2 }],
     ["Depends entirely on who’s around", { R: 0.5, B: -1 }] ] },
-  { id: "q9", prompt: "A friend is upset about something you think is kind of their own fault.", options: [
-    ["I tell them, gently but clearly", { C: -2 }],
-    ["I help fix the practical problem", { C: -1 }],
-    ["I listen now and maybe bring it up later", { C: 0 }],
-    ["I just support them. They don’t need a lecture", { C: 2 }] ] },
+  { id: "q9", prompt: "You’re hiring for a role. A close friend applied, but a stranger is slightly better on paper. You pick…", options: [
+    ["The stranger, no question", { C: -2 }],
+    ["The stranger, and I’d feel awful about it", { C: -1 }],
+    ["Probably my friend. I know they’d work hard", { C: 1 }],
+    ["My friend. Loyalty matters more than a small gap", { C: 2, B: 0.5 }] ] },
   { id: "f1", flavor: true, prompt: "Pick a place to stand.", options: [
     ["A mountaintop at dawn", { G: 1, I: -1 }],
     ["A city rooftop at night", { R: 1, H: 1 }],
@@ -276,7 +277,7 @@ const QUESTIONS = [
     ["The numbers", { C: -2 }],
     ["Whichever one I’d grow the most at", { C: -0.5, H: 1 }],
     ["The people I’d be working with", { C: 1.5 }],
-    ["Whichever one feels right", { C: 2, T: 0.5 }] ] },
+    ["How I’d feel walking in there every morning", { C: 2 }] ] },
   { id: "q18", kind: "scale", dim: "G", prompt: "I feel uneasy when I don’t know what the plan is.", ends: ["Not me", "Very me"] },
   { id: "f2", flavor: true, prompt: "It’s 3am and you’re awake. What do you hear?", options: [
     ["Rain on the window", { I: -1, C: 1 }],
@@ -284,15 +285,15 @@ const QUESTIONS = [
     ["Total silence", { R: -2, I: -1 }],
     ["My own thoughts, loud", { I: 2, R: -1 }] ] },
   { id: "q19", prompt: "At a party where you know a few people, you spend most of the night…", options: [
-    ["With the one or two people I came with", { B: 1.5, R: -0.5 }],
-    ["In one long conversation with someone new", { B: 1, R: 0.5 }],
-    ["Introducing people to each other", { B: -1, C: 0.5, P: -0.5 }],
-    ["Floating, a few minutes with everyone", { B: -2, R: 1 }] ] },
-  { id: "q20", prompt: "You see something you love in a store, but it costs more than you planned.", options: [
-    ["I buy it", { T: 2 }],
-    ["Depends completely on my mood that day", { T: 0.5, I: 1 }],
-    ["I take a photo and come back if I’m still thinking about it", { T: -1 }],
-    ["I look for a cheaper version first", { T: -2, G: 0.5 }] ] },
+    ["With the one or two people I came with", { R: -1 }],
+    ["In one long conversation with someone new", { R: 0.5, B: 0.5 }],
+    ["Introducing people to each other", { R: 1, C: 0.5, P: -0.5 }],
+    ["Floating, a few minutes with everyone", { R: 1.5 }] ] },
+  { id: "q20", prompt: "You get an idea for something you really want to make or do. When do you actually start?", options: [
+    ["Same day. Usually within the hour", { T: 2 }],
+    ["This week, once I’ve thought it through a bit", { T: 0.5 }],
+    ["Once I’ve planned it properly", { T: -1.5, G: 0.5 }],
+    ["It goes on a list for someday", { T: -2 }] ] },
   { id: "q21", prompt: "Someone takes credit for your work in front of others.", options: [
     ["I call it out right there", { P: 2 }],
     ["I bring it up with them privately", { P: 0, C: -0.5 }],
@@ -319,6 +320,16 @@ const QUESTIONS = [
     ["Message anyone I know who lives there", { R: 1, B: -0.5 }],
     ["Wander and explore on my own", { R: -1, H: 1 }],
     ["A good dinner alone with a book", { R: -2 }] ] },
+  { id: "q27", prompt: "How many people know what’s actually going on in your life right now?", options: [
+    ["One or two, and they know everything", { B: 2 }],
+    ["A handful know most of it", { B: 1 }],
+    ["Lots of people know a bit of it", { B: -1.5 }],
+    ["Honestly, nobody, and that’s fine", { B: -0.5, R: -1 }] ] },
+  { id: "q28", prompt: "In a heated conversation, you usually…", options: [
+    ["Say it in the moment, and sometimes regret it", { T: 2, I: 0.5 }],
+    ["Say it, but choose my words", { T: 0.5 }],
+    ["Need time to think, then come back to it", { T: -1.5 }],
+    ["Let it go rather than get into it", { T: -1, P: -0.5 }] ] },
 ];
 
 // ---------- Powers ----------
@@ -408,7 +419,11 @@ const POWERS = [
   { id: "blood", layer: "E", name: "Blood", color: "#e65a70", v: { R: 0, P: 1, B: 2, C: 1.5 }, sig: ["B", "C"],
     tagline: "Your people are your people. Full stop.",
     gift: "Fierce, protective loyalty. You’d go to war for the ones you love, and they know it.",
-    shadow: "“With me or against me.” You can be possessive, slow to forgive, and quick to draw lines between your people and everyone else.",
+    shadow: "Your people’s problems become your problems. You give so much to the ones you love that a letdown from one of them lands like a wound, and you can carry their weight long after you should have set it down.",
+    variants: [
+      { when: s => s.R < -0.4 && s.B > 1, text: "“With me or against me.” You can draw a hard line between your people and everyone else, and outsiders feel it." },
+      { when: s => s.I > 0.6 && s.H < -0.3, text: "Forgiving doesn’t come easily. A betrayal can stay with you for years." },
+      { when: s => s.G > 0.6, text: "Protecting people can slide into controlling them. You may decide what’s best for someone before they’ve asked." } ],
     plus: ["stone", "Equally loyal, and their cool head checks your heat."],
     minus: ["wind", "Their lightness reads as not caring."],
     paths: [
@@ -508,7 +523,7 @@ const POWERS = [
       { name: "Loosening control", summit: "Hand off something important and don’t check on it." },
       { name: "Trying what you can’t plan", summit: "Say yes to a trip or plan with no plan at all." } ] },
 
-  { id: "bloom", layer: "F", name: "Bloom", color: "#93d998", v: { T: -1, G: 0, H: 1.5, I: 0 }, sig: ["H", "T"],
+  { id: "bloom", layer: "F", name: "Bloom", color: "#93d998", v: { T: -1.5, G: 0.5, H: 1.5, I: -0.5 }, sig: ["H", "T"],
     tagline: "You grow things slowly, and they become beautiful.",
     gift: "Patient transformation of skills, people and projects. You see what something could become and you tend it until it does.",
     shadow: "You wait for the perfect season. Some things never get planted.",
@@ -603,7 +618,7 @@ function rank(scores, layer) {
 
 <script>
 // ---------- State ----------
-const KEY = "ef.v1";
+const KEY = "ef.v2";
 let state = load() || { screen: "intro", i: 0, answers: {}, notme: {}, avoid: {}, rate: {} };
 function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
@@ -693,7 +708,8 @@ function renderQuiz() {
 function renderResult() {
   const s = scoreAnswers(state.answers);
   const er = rank(s, "E"), fr = rank(s, "F");
-  const el = er[0].p, fm = fr[0].p;
+  state.view = state.view || { E: 0, F: 0 };
+  const el = er[state.view.E].p, fm = fr[state.view.F].p;
   cur = { el, fm, er, fr, s };
   if (!state.sid) { state.sid = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); save(); }
   root.style.setProperty("--c", el.color); root.style.setProperty("--c2", fm.color);
@@ -702,8 +718,8 @@ function renderResult() {
     <div class="fade" style="display:flex;flex-direction:column;gap:16px">
       <span class="eyebrow">Your result</span>
       <div class="reveal">
-        ${card(el, "Element", er[1].p)}
-        ${card(fm, "Form", fr[1].p)}
+        ${card(er, "E", "Element")}
+        ${card(fr, "F", "Form")}
       </div>
     </div>
     <nav class="jump"><a href="#element">Element · ${el.name}</a><a href="#form">Form · ${fm.name}</a></nav>
@@ -732,6 +748,9 @@ function renderResult() {
     app.querySelectorAll(`[data-rate^="${layer}:"]`).forEach(x => x.classList.toggle("on", x === b));
     queueSend();
   });
+  app.querySelectorAll("[data-swap]").forEach(b => b.onclick = () => {
+    state.view[b.dataset.swap] ^= 1; save(); renderResult(); queueSend();
+  });
   const nick = document.getElementById("nick");
   nick.oninput = () => { state.name = nick.value.slice(0, 40); save(); queueSend(); };
   document.getElementById("copy").onclick = () => copyResults(el, fm, er, fr, s);
@@ -739,12 +758,18 @@ function renderResult() {
   document.getElementById("retake").onclick = () => { state = { screen: "quiz", i: 0, answers: {}, notme: {}, avoid: {}, rate: {} }; go("quiz"); };
 }
 
-function card(p, label, runner) {
+// Below this distance gap, the top two powers count as a close call.
+const CLOSE_GAP = 1.0;
+function card(r, layer, label) {
+  const v = state.view[layer], p = r[v].p, other = r[1 - v].p;
+  const close = r[1].d - r[0].d < CLOSE_GAP;
+  const lead = close ? "Close call with" : v ? "Your top match was" : "With a pull toward";
   return `<div class="pcard" style="--pc:${p.color}">
-    <span class="eyebrow">${label}</span>
+    <span class="eyebrow">${label}${v ? " · runner-up" : ""}</span>
     <span class="name">${p.name}</span>
     <span class="tl">${p.tagline}</span>
-    <span class="pull">with a pull toward ${runner.name}</span>
+    <span class="pull">${lead} ${other.name}</span>
+    <button class="swap" data-swap="${layer}">${v ? "Back to " + other.name : "Not quite? Read " + other.name}</button>
   </div>`;
 }
 
@@ -815,9 +840,10 @@ let cur = null, sendTimer = null;
 function payload() {
   const { el, fm, er, fr, s } = cur;
   return {
-    id: state.sid, name: state.name || "", version: "v1",
-    element: el.name, elementPull: er[1].p.name, elementRating: state.rate.E || "",
-    form: fm.name, formPull: fr[1].p.name, formRating: state.rate.F || "",
+    // version notes which layers the person switched to their runner-up (ratings then apply to that power)
+    id: state.sid, name: state.name || "", version: "v2" + (state.view.E ? "+E" : "") + (state.view.F ? "+F" : ""),
+    element: er[0].p.name, elementPull: er[1].p.name, elementRating: state.rate.E || "",
+    form: fr[0].p.name, formPull: fr[1].p.name, formRating: state.rate.F || "",
     notMe: Object.keys(state.notme).filter(k => state.notme[k]),
     avoids: Object.keys(state.avoid).filter(k => state.avoid[k]).map(k => { const [id, pk] = k.split(":p"); return POWER[id].name + ": " + POWER[id].paths[Number(pk)].name; }),
     scores: Object.fromEntries(Object.keys(DIMS).map(k => [k, Math.round(s[k] * 100) / 100])),
