@@ -249,6 +249,7 @@ ul.bullets li::before { content: ""; position: absolute; left: 2px; top: 0.66em;
 .axis span:last-child { text-align: right; }
 .axis-track { flex: 1; position: relative; height: 4px; border-radius: 4px; background: var(--line); }
 .axis-track i { position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 50%; background: var(--dc); transform: translate(-50%, -50%); box-shadow: 0 0 0 2px var(--raised); }
+.axis-track i.you { width: 10px; height: 10px; background: var(--fg); z-index: 1; box-shadow: 0 0 0 2px var(--raised), 0 0 0 3px var(--fg); }
 
 /* Forms */
 .field { display: flex; flex-direction: column; gap: 8px; }
@@ -526,8 +527,8 @@ const POWERS = [
       { name: "Turning perception into work", summit: "Make something with what you notice and let people see it.", steps: ["Keep a note of small things you notice about people and places.", "Turn one of them into something small: a paragraph, a sketch, a song idea, a photo.", "Show it to one person you trust.", "Finish a bigger piece built from what you notice."] } ] },
 
   { id: "flame", layer: "E", name: "Flame", color: "#ff8f61", v: { R: 2, P: 1.5, B: 0, C: 1 }, sig: ["R", "P"],
-    tagline: "You walk in and the room gets warmer.",
-    gift: "You start things socially: the invite, the toast, the first hello. When you walk in, people loosen up and talk more, and plans that would have stayed a group-chat idea actually happen because you pushed them. You make people feel wanted in a room, and they remember that about you.",
+    tagline: "You bring the energy, and you want people to feel it with you.",
+    gift: "You bring the energy socially: the story, the laugh, the enthusiasm that gets everyone else going. Around you people loosen up and talk more, and plans that would have stayed a group-chat idea happen because you got excited about them. You make people feel wanted in a room, and they remember that about you.",
     shadow: "You run on other people’s energy. When the room goes quiet or the attention moves elsewhere, you push harder for a reaction or move on to somewhere warmer, and the people you left can feel it.",
     variants: [
       { when: s => s.T > 0.6, text: "You say yes to everything in the moment, then have to quietly back out of half of it." },
@@ -697,7 +698,7 @@ const POWERS = [
 
   // ===== Forms =====
   { id: "crystal", layer: "F", name: "Crystal", color: "#a6e6ff", v: { T: -2, G: 2, H: -0.5, I: 0.5 }, sig: ["G", "T"],
-    tagline: "Pressure turns you into something clear.",
+    tagline: "You want it done right, and you’ll take the time to get there.",
     gift: "You take chaos and give it structure. Under pressure, when other people scatter, you get sharper. You see how something should be, you have the patience to get it there, and the things you finish tend to last.",
     shadow: "Your standard is high enough that “done” rarely feels done. You’d rather not start than start badly, so some of your best ideas stay in your head, where nobody can judge them.",
     variants: [
@@ -817,7 +818,7 @@ const POWERS = [
       { name: "Trying what you can’t plan", summit: "Say yes to a trip or plan with no plan at all.", steps: ["Say yes to one last-minute invite.", "Spend an afternoon with no plan.", "Try something new where you can’t prepare in advance.", "Take a day trip with no plan beyond where to start."] } ] },
 
   { id: "bloom", layer: "F", name: "Bloom", color: "#93d998", v: { T: -1.5, G: 0.5, H: 1.5, I: -0.5 }, sig: ["H", "T"],
-    tagline: "You grow things slowly, and they become beautiful.",
+    tagline: "You grow things slowly, and you don’t like being rushed.",
     gift: "You see what something could become, whether it’s a skill, a person or a project, and you tend it until it gets there. You don’t need quick results to keep going, so the things you grow end up deeper and better than most. People grow around you because you believe in where they’re headed.",
     shadow: "You wait for the perfect season. You prepare for something so long that it never gets planted, and some of your best ideas are still waiting for the right time.",
     variants: [
@@ -865,7 +866,7 @@ const POWERS = [
       { name: "Letting something be unfinished", summit: "Walk away from something that isn’t worth finishing.", steps: ["Notice one task you’re finishing only because you started it.", "Drop something small that isn’t worth the effort.", "Leave a project at “good enough” on purpose.", "Walk away from a bigger commitment that no longer serves you."] } ] },
 
   { id: "time", layer: "F", name: "Time", color: "#dcbd7e", v: { T: -2, G: 0, H: -2, I: -1 }, sig: ["H", "T"],
-    tagline: "You take the long view, and you’re usually right.",
+    tagline: "You take the long view, and you hold on to what’s worked.",
     gift: "You take the long view. You know what will still matter in a year, and you rarely get swept up in what won’t. You keep what deserves keeping, like the friendships, traditions and ways of doing things that hold up, and people trust your judgment because it’s rarely rushed.",
     shadow: "You live in the past or the future, rarely in the present. Change can feel like loss, so you can hold on to how things were long after they stopped working.",
     variants: [
@@ -969,15 +970,15 @@ const COMBOS = {
     blend: "From the outside you look quiet and ordinary, and the people who get close find something built with real care. Your Gravity side keeps a few people for life. Your Crystal side gives everything you make that same patience. Together they make you deeply reliable and very hard to see. You wait for people to come to you, and you hold your work back until it’s perfect, so your friendships and your best ideas can both wait years to be found. Open up a little earlier." },
   "gravity:lightning": { name: "Pulsar", tagline: "Quiet for long stretches, then a burst everyone feels.",
     blend: "You spend most of your time steady and in the background, the person people confide in. Then something sparks and you move faster than anyone expected. Your Gravity side gives you deep roots with a few people. Your Lightning side gives you sudden bursts of action. People who only know one side are surprised by the other. The risk is that your bursts happen alone, without the people who’d gladly help. Bring your inner circle into the spark, and your energy lands somewhere it’s held." },
-  "gravity:tide": { name: "Leviathan", tagline: "Deep, patient, and when you move, everything moves with you.",
+  "gravity:tide": { name: "Leviathan", tagline: "Deep, slow to move, and hard to turn once you do.",
     blend: "You never push. You pull, slowly and constantly, and over time the people and plans around you drift toward you. Your Gravity side keeps people close for years. Your Tide side adapts to whatever happens and still gets there in the end. Together they make you calm, patient and very hard to rattle. The risk is that you never say out loud where you want to go, so you end up circling other people’s plans. Choose a direction, and your pull will take you there." },
   "gravity:storm": { name: "Maelstrom", tagline: "Calm on the surface, with a deep current pulling underneath.",
     blend: "People come to you because you seem steady, and underneath you feel everything at full strength. Your Gravity side draws people in and holds them for years. Your Storm side means their troubles, and your own moods, churn hard inside you. When you’re up, your pull is magnetic. When you’re down, you can drag your closest people under without saying a word. Give your storms somewhere to go outside your relationships, like movement, making things or a reset routine, so your pull stays warm." },
   "gravity:ice": { name: "Iceberg", tagline: "What people see is a fraction of what’s there.",
     blend: "Most people see someone calm and composed who doesn’t need much. Underneath sits a lifetime of loyalty and feeling that only a few people ever get to see. Your Gravity side keeps people for decades. Your Ice side keeps your reactions under control. Together they make you the person everyone trusts in a crisis and almost nobody fully knows. The risk is that the people you love never find out how much they matter to you. Let more of what’s under the surface show." },
-  "gravity:bloom": { name: "Grove", tagline: "You grow slowly, and people shelter under you for years.",
+  "gravity:bloom": { name: "Grove", tagline: "You grow slowly, and once people settle near you, they stay.",
     blend: "You tend people and projects the same way: patiently, over years, until they’re strong enough to stand alone. Your Gravity side means people settle near you and stay. Your Bloom side means you see what they could become and help them get there. People often look back and realize you were where they grew up. The risk is that you give all that patience to everyone else and keep waiting for the right time for yourself. Plant something of your own this year." },
-  "gravity:iron": { name: "Juggernaut", tagline: "Once you get moving, nothing stops you, and you carry everyone with you.",
+  "gravity:iron": { name: "Juggernaut", tagline: "Slow to start, hard to stop, and you expect people to keep up.",
     blend: "You’re the center people build around, and you hold it with force. Your Gravity side gives you a few deep relationships you would never abandon. Your Iron side decides what needs doing and pushes until it’s done. Together they make you the person a family or team quietly runs on. The risk is that you carry all of it, the people and the work, without ever saying when it gets heavy. Rest, and let your people take some of the weight. Even unstoppable things wear out if they never stop." },
   "gravity:time": { name: "Orbit", tagline: "You keep your people close, and you keep them for life.",
     blend: "Your relationships run on long cycles. Friends come back to you year after year, and you remember everything that happened in between. Your Gravity side keeps people near. Your Time side keeps the traditions and the history that hold them there. Together they make you the one who remembers a birthday from ten years ago. The risk is that you wait for people to come back around instead of reaching out, and some orbits quietly drift away. Make the first move more often than feels natural." },
@@ -987,7 +988,7 @@ const COMBOS = {
     blend: "Your relationships are deep and steady, and almost everything else in your life keeps changing. Your Gravity side keeps a few people for years. Your Quicksilver side adapts, improvises and switches plans without much thought. Your people become the fixed point that lets you move so freely. The risk is that you lean on them for all your stability and build none of your own. Add one habit or project that stays put, so your people aren’t the only thing holding you steady." },
 
   // ----- Sound -----
-  "sound:crystal": { name: "Resonance", tagline: "You hear what’s wrong, and you know exactly how to fix it.",
+  "sound:crystal": { name: "Resonance", tagline: "You hear what’s off, and you can’t rest until it’s fixed.",
     blend: "You pick up the feeling in a room before anyone names it, and you have the patience to work out exactly what would help. Your Sound side senses it. Your Crystal side shapes it into something precise: the right word, a careful plan, a finished piece of work. Together they make your care unusually exact. The risk is that you hold your read back until it’s perfect, so you notice everything and say very little. Say what you hear while it can still help, and polish it afterward." },
   "sound:lightning": { name: "Thunder", tagline: "Quiet until it isn’t, and then everyone hears it.",
     blend: "Most of the time you’re tuned in, quietly reading everyone around you. Then a feeling builds past what you can hold, and it comes out fast and loud. Your Sound side absorbs the room. Your Lightning side acts before you’ve thought it through. Together they make you perceptive and sudden, and people rarely see the second part coming. The risk is that you stay quiet about small things until they come out as a crash. Speak up earlier and smaller, and people will hear what you knew all along." },
@@ -1005,29 +1006,29 @@ const COMBOS = {
     blend: "You sense what people feel, and you hold on to it for years. Your Sound side picks up the emotional details. Your Time side remembers them long after everyone else has forgotten. That makes you thoughtful in ways people notice: the right message on a hard anniversary, the old hurt you never repeat. The risk is replaying old moments, yours and other people’s, instead of living the one you’re in. Let some of the old songs finish, and listen to what’s playing now." },
   "sound:void": { name: "Whisper", tagline: "You hear everything, and you speak only when it counts.",
     blend: "You pick up on feelings quietly and stay calm about them. Your Sound side senses what’s going on underneath. Your Void side doesn’t get swept up in it. Together they make you a rare kind of listener, deeply perceptive and steady at the same time. People leave conversations with you feeling clearer. The risk is that you stay so quiet and so calm that nobody knows what you care about. Let a few people hear what you think, and why it matters to you." },
-  "sound:quicksilver": { name: "Siren", tagline: "You find the tune that pulls everyone in.",
+  "sound:quicksilver": { name: "Siren", tagline: "You sense what people want to hear, and you’re good at giving it to them.",
     blend: "You sense the mood and adjust on the spot, like a musician picking up a tune they’ve never heard. Your Sound side reads people. Your Quicksilver side improvises. Together they make almost any situation feel easier, and people love having you around when things are unpredictable. The risk is that you change to fit every room and lose track of what you’d play on your own. Keep one thing steady that’s just yours, and keep coming back to it." },
 
   // ----- Flame -----
   "flame:crystal": { name: "Lantern", tagline: "You bring warmth, and you bring it with care.",
-    blend: "You light up rooms, and you do it on purpose. Your Flame side starts things socially and makes people feel welcome. Your Crystal side plans, polishes and wants it done right. You’re the host whose nights are warm and also flawless. The risk is that your standard drains the fun out of things you’re meant to enjoy, and you wear yourself out making everything perfect for everyone. Let some nights be rough around the edges. People come for you, and they barely notice the details." },
-  "flame:lightning": { name: "Firework", tagline: "You go up fast, and everyone looks.",
-    blend: "You walk in, you light up the room, and you’ve started three plans before anyone else has taken their coat off. Your Flame side brings the warmth. Your Lightning side brings the speed. People love the burst, and it’s often how good things begin. The risk is that the burst is all there is: lots of starts, lots of new people, and few things that last past the first month. Pick one person and one project, and stay through the quiet that comes after." },
-  "flame:tide": { name: "Hearth", tagline: "Warm, easy, and the place everyone ends up.",
+    blend: "You light up rooms, and you do it on purpose. Your Flame side brings the energy and makes people feel welcome. Your Crystal side plans, polishes and wants it done right. You’re the host whose nights are warm and also flawless. The risk is that your standard drains the fun out of things you’re meant to enjoy, and you wear yourself out making everything perfect for everyone. Let some nights be rough around the edges. People come for you, and they barely notice the details." },
+  "flame:lightning": { name: "Firework", tagline: "Quick to light up, quick to start, harder to keep lit.",
+    blend: "You get excited fast and say yes fast, and you’ve often jumped into three plans before anyone else has picked one. Your Flame side brings the warmth. Your Lightning side brings the speed. The burst is fun to be around, and it’s often how good things begin. The risk is that the burst is all there is: lots of starts, lots of new people, and few things that last past the first month. Pick one person and one project, and stay through the quiet that comes after." },
+  "flame:tide": { name: "Hearth", tagline: "Warm, easy, and easy to lean on.",
     blend: "You bring warmth without pressure. Your Flame side makes people feel wanted. Your Tide side goes with the flow and adapts to whoever shows up. Together they make you the easy, welcoming center groups gather around, and nights with you tend to run long. The risk is that you go along with whatever the group wants and lose track of what you want yourself. Pick the plan sometimes, and say so plainly. People will still gather around your fire, whatever you choose." },
   "flame:storm": { name: "Wildfire", tagline: "Warm, loud, and spreading fast.",
-    blend: "You bring huge energy to people and feel everything at full blast. Your Flame side lights up rooms. Your Storm side means the highs and lows hit hard. On good days you’re the best person in the room: warm, alive, magnetic. On bad days the same intensity can spread through your friendships before you notice it. Learn the signs that a storm is coming, and give it somewhere to burn that isn’t the people you love. Your warmth is too good to scorch anyone with." },
-  "flame:ice": { name: "Aurora", tagline: "Bright and beautiful, and somehow out of reach.",
+    blend: "You bring huge energy to people and feel everything at full blast. Your Flame side lights up rooms. Your Storm side means the highs and lows hit hard. On good days your warmth is contagious. On bad days the same intensity can spread through your friendships before you notice it. Learn the signs that a storm is coming, and give it somewhere to burn that isn’t the people you love. Your warmth is too good to scorch anyone with." },
+  "flame:ice": { name: "Aurora", tagline: "Warm in the moment, and hard to actually get close to.",
     blend: "You light up a room, and people still feel they haven’t quite reached you. Your Flame side is warm, outgoing and easy to notice. Your Ice side keeps your real feelings controlled and private. Together they make you charming and composed, the person everyone likes and few really know. The risk is that the warmth stays on the surface, so people get the performance and miss the person. Let a few people see what you feel when you’re not lighting up the room." },
-  "flame:bloom": { name: "Sunflower", tagline: "You turn toward people, and they grow toward you.",
+  "flame:bloom": { name: "Sunflower", tagline: "You turn toward people, and you need them to turn back.",
     blend: "You’re warm with people and patient with how they grow. Your Flame side brings people in and makes them feel wanted. Your Bloom side sees what they could become. Together they make you the person who spots someone at the edge, invites them in, and is still there years later when they’ve flourished. The risk is that you give all your sun away and save none for your own plans. Turn some of that warmth toward your own growth too." },
   "flame:iron": { name: "Forge", tagline: "Hot, driven, and you make things happen.",
     blend: "You bring heat to people and force to plans. Your Flame side rallies everyone. Your Iron side decides and drives. Together they make you the person who gets a group fired up and then makes sure the thing actually happens. The risk is that you push people as hard as you push yourself, and they burn out before you notice. Ask what people want before you start hammering. Your fire works best when it warms people as well as shaping the work." },
   "flame:time": { name: "Torch", tagline: "You carry the warmth forward, year after year.",
     blend: "You’re warm with people, and you keep that warmth going across years. Your Flame side brings people together. Your Time side keeps traditions alive and remembers what matters. Together they make you the one who keeps the yearly trip going and remembers how every friendship started. The risk is that you hold on to the old warmth so tightly that new people and new ways of doing things struggle to get in. Hand the torch to someone new once in a while." },
-  "flame:void": { name: "Star", tagline: "Bright from far away, calm up close.",
+  "flame:void": { name: "Star", tagline: "Easy to like from a distance, quieter and more private up close.",
     blend: "People see you shining from across the room, and up close you’re calmer and more distant than they expected. Your Flame side is warm and visible. Your Void side stays unshaken and a little detached. Together they make you magnetic and hard to pin down. The risk is that people admire you from a distance and never get close enough to matter, or to know what matters to you. Let your warmth reach a few people up close, and let them reach you too." },
-  "flame:quicksilver": { name: "Phoenix", tagline: "You burn bright, then rise again somewhere new.",
+  "flame:quicksilver": { name: "Phoenix", tagline: "You throw yourself in, burn out, and start over somewhere new.",
     blend: "You light up every room you pass through, and then you’re on to the next one. Your Flame side brings warmth and energy. Your Quicksilver side improvises and keeps moving. Together they make you a joy to run into and very hard to keep. The risk is that your light never stays anywhere long enough to really warm anyone, including you. Pick a few people and a few places and keep coming back to them. They’ve probably been hoping you would." },
 
   // ----- Wind -----
@@ -1043,7 +1044,7 @@ const COMBOS = {
     blend: "You’re light, friendly and at ease in any group, and people still find it hard to say what you really feel. Your Wind side keeps things easy. Your Ice side keeps your emotions under control. Together they make you pleasant, calm and hard to pin down. People like you quickly and know you slowly, if at all. The risk is that nobody gets close enough to really know you, and you call it independence. Let one or two people see through the snow." },
   "wind:bloom": { name: "Dandelion", tagline: "You scatter seeds everywhere, and some of them grow.",
     blend: "You move through lots of people and places, and you leave things growing behind you. Your Wind side keeps you moving. Your Bloom side sees what people and projects could become. Together they make you the person who inspires others in passing, with a conversation they still remember years later. The risk is that you never stay long enough to see anything grow, including yourself. Put down roots in one place long enough to watch something bloom." },
-  "wind:iron": { name: "Falcon", tagline: "Free and easy with people, and you never miss what you’re aiming at.",
+  "wind:iron": { name: "Falcon", tagline: "Easy with people, and locked in when something matters to you.",
     blend: "You keep friendships light and wide, and you drive your plans with real force. Your Wind side belongs everywhere. Your Iron side decides and pushes through. Together they make you independent and effective: you get things done and don’t need anyone’s approval to start. The risk is that you push forward alone and leave people behind without noticing they were there. Bring a few people with you on purpose. You’ll go further with a crew that’s still around at the finish." },
   "wind:time": { name: "Monsoon", tagline: "You come and go, and you always come back.",
     blend: "You drift between people and places, and you return to them on long cycles, like seasons. Your Wind side keeps things light and moving. Your Time side holds on to the long view and the old traditions. Together they make you the friend who disappears for months and then picks up exactly where you left off. The risk is that people need you in between, and you’re not there. Show up during the dry seasons too, even briefly." },
@@ -1067,7 +1068,7 @@ const COMBOS = {
     blend: "You see what’s true, and you’re patient enough to let people get there on their own. Your Light side sees clearly. Your Bloom side helps things grow over time. Together they make you a great mentor: honest about where someone is, and patient about where they’re going. The risk is that you wait so long for the right moment to say something that it never gets said. Some truths need saying before the sun is fully up." },
   "light:iron": { name: "Blade", tagline: "Sharp, direct, and you get things done.",
     blend: "You see the truth and you act on it with force. Your Light side cuts through spin. Your Iron side drives to the result. Together they make you a formidable leader or builder, clear about what’s wrong and relentless about fixing it. The risk is that you cut people along the way and you’re moving too fast to notice. Ask how it landed. Sharpness works best when people trust where it’s pointed." },
-  "light:time": { name: "Sundial", tagline: "You tell the truth, and you’ve been right for years.",
+  "light:time": { name: "Sundial", tagline: "You tell the truth, and you’ve been saying the same thing for years.",
     blend: "You see clearly and you take the long view. Your Light side tells it straight. Your Time side knows what will matter later. Together they make you the person whose warnings people remember a year later, when they come true. The risk is that you only trust truths that have stood the test of time, and you miss it when things really change. Check your old certainties against the present now and then. Some of them have moved." },
   "light:void": { name: "Nova", tagline: "Calm for a long time, then suddenly blazing clear.",
     blend: "You stay calm and detached for long stretches, and then you say something so clear it changes the room. Your Light side tells the truth. Your Void side holds back until it matters. Together they make your words rare and powerful. The risk is that you stay quiet so long that people stop expecting you to care, and you miss moments where your view would have helped. Speak up a little more often. Your clarity is worth more than you spend." },
@@ -1137,7 +1138,7 @@ const COMBOS = {
     blend: "You connect people and keep those connections going for a lifetime. Your Threads side links people. Your Time side remembers the history. Together they make you the keeper of a whole network’s story: who met whom, when, and what came of it. The risk is that you keep maintaining connections long after they’ve stopped giving anything back. Let some threads end. The tapestry will still hold, and you’ll have more to give the ones that matter." },
   "threads:void": { name: "Constellation", tagline: "You connect people across great distances, calmly.",
     blend: "You link people across far-apart groups and stay calm about it. Your Threads side connects. Your Void side stays detached and steady. Together they make you a wide, calm connector, the person who knows people everywhere and is rattled by none of it. The risk is that you see the whole pattern from a distance and never get close to any one point in it. Let a few connections get close and warm, close enough to need you." },
-  "threads:quicksilver": { name: "Spider", tagline: "You spin the web that holds everyone together.",
+  "threads:quicksilver": { name: "Spider", tagline: "You know everyone, and you like knowing how they’re all connected.",
     blend: "You connect people and adapt to every situation. Your Threads side links people. Your Quicksilver side improvises and keeps moving. Together they make you a lively, flexible connector who can make any event or group work on the fly. The risk is that you tie everyone together and then move on, leaving no thread tied to you. Stay a while in one place, with a few people. Let a few threads hold you too." },
 
   // ----- Stone -----
@@ -1149,11 +1150,11 @@ const COMBOS = {
     blend: "You’re dependable and you go with the flow. Your Stone side stays firm. Your Tide side adapts. Together they make you the calm, reliable person people can always come back to, however rough their week has been. The risk is that you accept whatever washes up, and never say what you actually want. Decide where you stand on the things that matter to you, and say so plainly. People will lean on you even more for it." },
   "stone:storm": { name: "Volcano", tagline: "Solid for ages, and then it all comes out.",
     blend: "You’re steady and blunt, and underneath you feel things at full force. Your Stone side holds it together. Your Storm side builds the pressure. Together they make you calm for a long time and then explosive. The risk is that you hold feelings back until they erupt, and people get caught by surprise, including you. Let some of the heat out early, in small ways, like a word or a walk. You’ll stay just as dependable." },
-  "stone:ice": { name: "Glacier", tagline: "Slow, steady, and unstoppable.",
+  "stone:ice": { name: "Glacier", tagline: "Slow, steady, and very hard to turn.",
     blend: "You’re dependable and you keep your feelings under tight control. Your Stone side holds steady. Your Ice side stays calm. Together they make you the most reliable person in any crisis, the one who doesn’t move when everything else does. The risk is that you seem cold and immovable, in conversations as well as in feelings, and people stop trying to reach you. Let some of the ice melt. Show people what you feel while it still matters to them." },
   "stone:bloom": { name: "Oak", tagline: "You grow slowly and stand for a lifetime.",
     blend: "You’re dependable and you grow things patiently. Your Stone side holds steady. Your Bloom side tends things over time. Together they make you a person others can build their lives around, someone who is still there decades later and stronger for it. The risk is that you grow so slowly and so firmly that change starts to feel like a threat. Let new branches grow in directions you didn’t plan." },
-  "stone:iron": { name: "Bedrock", tagline: "Everything is built on you, and you hold.",
+  "stone:iron": { name: "Bedrock", tagline: "People build on you, sometimes more than you let on.",
     blend: "You’re dependable and you drive hard. Your Stone side holds firm. Your Iron side decides and pushes. Together they make you the foundation a family or team builds on, the person whose word settles things. The risk is that you carry everything and never admit it’s heavy, even to yourself. Let others carry some of the weight, and tell someone when it’s too much. Even bedrock needs time when nothing is pressing on it." },
   "stone:time": { name: "Monolith", tagline: "You stand where you’ve always stood, and people find their way by you.",
     blend: "You’re dependable and you take the long view. Your Stone side holds steady. Your Time side keeps what deserves keeping. Together they make you a landmark in people’s lives, the person who has always been there. The risk is that you resist change so firmly that the world moves on around you and people stop asking your view. Let something new in each year, and judge it on what it does instead of how new it is." },
@@ -1594,16 +1595,135 @@ function archCards(p, s, interactive) {
 // ---------- Home ----------
 const CLOSE_GAP = 1.0; // below this distance gap, the top two powers count as a close call
 function pcard(r, layer, label) {
-  const v = state.view[layer], p = r[v].p, other = r[1 - v].p;
+  const v = state.view[layer], p = r[v].p, other = v ? r[0].p : r[1].p;
   const close = r[1].d - r[0].d < CLOSE_GAP;
   const lead = close ? "Close call with" : v ? "Top match was" : "With a pull toward";
+  const picked = v && state.tb && state.tb[layer] === p.id;
   return `<div class="pcard" style="--pc:${p.color}">
-    <span class="kicker">${label}${v ? " · runner-up" : ""}</span>
+    <span class="kicker">${label}${v ? picked ? " · your tiebreak" : " · runner-up" : ""}</span>
     <span class="name">${p.name}</span>
     <span class="tl">${p.tagline}</span>
     <span class="pull">${lead} ${other.name}</span>
-    <button class="swap" data-swap="${layer}">${v ? "Back to " + other.name : "Not quite? Try " + other.name}</button>
+    ${v ? `<button class="swap" data-swap="${layer}">Back to ${other.name}</button>`
+        : `<button class="swap" data-act="tb-open" data-l="${layer}">Not quite? See what tells ${p.name} apart</button>`}
   </div>`;
+}
+
+// ---------- "Not quite?" tiebreaker ----------
+// Shows the axis that separates your match from the next closest ones, then asks a few extra questions on
+// exactly those axes and re-ranks just those candidates. Answers are scored on the same −2…2 scale as the quiz.
+const TIEBREAK = {
+  R: [
+    { prompt: "It’s Saturday, nothing planned, and you’ve had a full week. By 2pm you’re most likely…", options: [
+      ["Texting around to see who’s free", 2], ["Out doing something, happy to run into people", 0.5],
+      ["Home, and glad of it", -1.5], ["Home with my phone on silent", -2] ] },
+    { prompt: "Driving home after a long party, you feel…", options: [
+      ["Like I could go another round", 2], ["Pleasantly tired", 0.5], ["Like I need tomorrow to myself", -2] ] } ],
+  P: [
+    { prompt: "You did most of the work on a group project. At the presentation you’d rather…", options: [
+      ["Present it myself", 2], ["Present my part and let others do theirs", 0.5],
+      ["Let someone else present, and answer questions", -1], ["Stay out of it. The work speaks for itself", -2] ] },
+    { prompt: "A birthday dinner for ten. By dessert you’re usually…", options: [
+      ["Telling the story the whole table is laughing at", 2], ["Joining the big conversation now and then", 0],
+      ["In a side conversation with one or two people", -1.5] ] } ],
+  B: [
+    { prompt: "A close friend moves across the country. A year later…", options: [
+      ["We still talk every week", 2], ["We catch up every month or two and pick right back up", 0.5],
+      ["We’re friendly when we talk, but it’s faded, and that’s okay", -1.5], ["I’ve got new people there, and so do they", -2] ] },
+    { prompt: "A friendship you cared about ends badly. A few months on…", options: [
+      ["It still hurts, and I think about it more than I’d like", 2], ["It stings when it comes up, but I’m mostly past it", 0],
+      ["I’ve moved on. There are lots of good people out there", -2] ] } ],
+  C: [
+    { prompt: "You’re hiring. The best candidate on paper is a stranger. The second best is a friend who really needs the job. You…", options: [
+      ["Hire the stranger. That’s the job", -2], ["Hire the stranger, then help my friend find something", -1],
+      ["Hire my friend. I know what they’re like to work with", 1], ["Hire my friend. I couldn’t pass them over", 2] ] },
+    { prompt: "A great job offer means moving away from the people you’re closest to. The numbers say go. What settles it?", options: [
+      ["The numbers. The rest adjusts", -2], ["Mostly the numbers, with a plan to visit a lot", -0.5],
+      ["Mostly the people. I’d need a big reason to leave", 1], ["The people. Being near them matters more than the job", 2] ] } ],
+  T: [
+    { prompt: "A flight deal for a trip you’ve half-wanted ends tonight. You…", options: [
+      ["Book it in the next ten minutes", 2], ["Text a friend, and book it if they’re in", 0.5], ["Let it go. I’d want more time", -2] ] },
+    { prompt: "You’re buying something around $300 that you’ll use every day. How long does it take?", options: [
+      ["Same day, once I see one I like", 2], ["A few days of looking", 0], ["Weeks, and a lot of reviews", -2] ] } ],
+  G: [
+    { prompt: "Cooking something new for friends, you…", options: [
+      ["Follow the recipe exactly the first time", 2], ["Use the recipe as a rough guide", 0], ["Skip the recipe and taste as I go", -2] ] },
+    { prompt: "On a trip, your ideal day has…", options: [
+      ["A plan with times and bookings", 2], ["One or two fixed things, the rest open", 0], ["No plan. We’ll see what we find", -2] ] } ],
+  H: [
+    { prompt: "At your favorite restaurant, you…", options: [
+      ["Order what I always order", -2], ["Usually my favorite, sometimes something new", 0], ["Try something I haven’t had", 2] ] },
+    { prompt: "You’ve lived somewhere five years and like it. You get the chance to live somewhere new for a year.", options: [
+      ["Yes. I’ve been ready for a while", 2], ["Tempting. I’d seriously think about it", 0.5], ["Probably not. I’ve built something here", -1.5] ] } ],
+  I: [
+    { prompt: "A friend cancels plans you were really looking forward to. That evening…", options: [
+      ["It sours my whole night", 2], ["A flash of disappointment, then I make other plans", 0], ["I barely notice and find something else to do", -2] ] },
+    { prompt: "When you’re really happy about something, people around you…", options: [
+      ["Can tell from across the room", 2], ["Can tell if they know me well", 0], ["Usually find out when I tell them", -2] ] } ],
+};
+let TB = null; // { layer, cands: [ids], qs: [{ d, q }], i, ans: [] }
+const tbW = (p, q, d) => (p.sig.includes(d) || q.sig.includes(d) ? 2 : 1) * Math.abs(p.v[d] - q.v[d]);
+// The axis that most separates two archetypes, counting each one's signature axes double.
+function diffDim(p, q) { return LAYER_DIMS[p.layer].slice().sort((a, b) => tbW(p, q, b) - tbW(p, q, a))[0]; }
+function tbAxis(d, ps, s) {
+  const D = DIMS[d], pos = v => (Math.max(-2, Math.min(2, v)) + 2) / 4 * 100;
+  const dots = ps.map(p => `<i style="left:${pos(p.v[d]).toFixed(1)}%;--dc:${p.color}" title="${p.name}"></i>`).join("");
+  return `<div class="axis" aria-hidden="true"><span>${D.neg}</span><div class="axis-track">${dots}
+    <i class="you" style="left:${pos(s[d] / PROFILE_SCALE).toFixed(1)}%"></i></div><span>${D.pos}</span></div>`;
+}
+function tbOpen(layer, cands) {
+  const r = layer === "E" ? cur.er : cur.fr, s = cur.s, top = r[0].p;
+  cands = cands || r.slice(0, 3).map(x => x.p.id);
+  TB = { layer, cands, qs: [], i: 0, ans: [] };
+  const ps = cands.map(id => POWER[id]);
+  const rows = ps.slice(1).map(q => {
+    const d = diffDim(top, q), D = DIMS[d];
+    return `<article class="cmp-item">
+      <div class="cmp-head"><b style="color:${q.color}">${top.name} or ${q.name}?</b><span>The difference maker is ${D.name}: ${D.neg} vs ${D.pos}</span></div>
+      ${tbAxis(d, [top, q], s)}
+      <p><b style="color:${top.color}">${top.name}:</b> you ${pole(d, top.v[d], "gift", "you")}.</p>
+      <p><b style="color:${q.color}">${q.name}:</b> you ${pole(d, q.v[d], "gift", "you")}.</p>
+    </article>`;
+  }).join("");
+  const others = POWERS.filter(p => p.layer === layer && !cands.includes(p.id));
+  return `<h3>${top.name}, or something close?</h3>
+    <p class="hint">Your answers put you nearest ${ps.map(p => p.name).join(", ")}. Here’s the one axis that separates each from ${top.name}. The small ringed dot is you.</p>
+    ${rows}
+    <details class="more"><summary>Think it’s a different one?</summary>
+      <p class="hint">Swap one in to test it against ${top.name}.</p>
+      <div class="chips">${others.map(p => `<button class="chip" style="padding:0 12px;color:${p.color}" data-act="tb-add" data-id="${p.id}">${p.name}</button>`).join("")}</div>
+    </details>
+    <button class="btn" data-act="tb-go">Break the tie · ${tbPlan(layer, cands).length} quick questions</button>`;
+}
+// Pick the two axes that most separate the candidates, and two questions on each.
+function tbPlan(layer, cands) {
+  const ps = cands.map(id => POWER[id]);
+  const score = d => ps.reduce((a, p, i) => a + ps.slice(i + 1).reduce((b, q) => b + tbW(p, q, d), 0), 0);
+  const dims = LAYER_DIMS[layer].slice().sort((a, b) => score(b) - score(a)).slice(0, 2);
+  return dims.flatMap(d => TIEBREAK[d].map(q => ({ d, q })));
+}
+function tbQuestion() {
+  const { q } = TB.qs[TB.i];
+  return `<p class="kicker">Tiebreak ${TB.i + 1}/${TB.qs.length}</p><h3>${q.prompt}</h3>
+    <div class="opts">${q.options.map((o, k) => `<button class="opt" data-act="tb-ans" data-k="${k}">${o[0]}</button>`).join("")}</div>`;
+}
+function tbResult() {
+  const { layer, cands, qs, ans } = TB, r = layer === "E" ? cur.er : cur.fr, top = r[0].p;
+  // Tiebreak answers count as much as the original answers on the axes they cover.
+  const s2 = Object.assign({}, cur.s), per = {};
+  qs.forEach(({ d }, i) => (per[d] = per[d] || []).push(ans[i]));
+  for (const d in per) s2[d] = (cur.s[d] + per[d].reduce((a, b) => a + b, 0) / per[d].length) / 2;
+  const ranked = rank(s2, layer).filter(x => cands.includes(x.p.id)), win = ranked[0].p;
+  const why = Object.keys(per).map(d => {
+    const D = DIMS[d], v = s2[d];
+    return `<li>${D.name}: you now ${Math.abs(v) < 0.4 ? "sit in the middle" : "lean " + (v > 0 ? D.pos : D.neg)}. ${cands.map(id => `${POWER[id].name} ${lean(POWER[id].v[d], D)}`).join(", ")}.</li>`;
+  }).join("");
+  return `<p class="kicker">Tiebreak result</p><h3 style="color:${win.color}">${win.name}</h3>
+    <p>${win.id === top.id ? `${top.name} still fits best once those axes are weighed again.` : `On the axes that separate them, you came out closer to ${win.name} than ${top.name}.`}</p>
+    <ul class="bullets">${why}</ul>
+    <p class="hint">Then ${ranked.slice(1).map(x => x.p.name).join(", then ")}.</p>
+    ${win.id === top.id ? `<button class="btn" data-act="close">Keep ${top.name}</button>`
+      : `<button class="btn" data-act="tb-use" data-id="${win.id}">Use ${win.name}</button><button class="btn ghost" data-act="close">Keep ${top.name}</button>`}`;
 }
 function seg(el, fm, L) {
   return `<div class="seg" role="tablist">${[["E", el, "With people"], ["F", fm, "In what you do"]].map(([k, p, l]) =>
@@ -1925,6 +2045,19 @@ const ACTIONS = {
   copy: () => copyResults(cur.el, cur.fm, cur.er, cur.fr, cur.s),
   "restore-yes": () => { const sc = applyCode(pendingRestore); pendingRestore = null; go(sc); },
   "restore-no": () => { pendingRestore = null; go("home"); },
+  "tb-open": b => openSheet(tbOpen(b.dataset.l)),
+  "tb-add": b => { const c = TB.cands.slice(0, 1).concat(b.dataset.id); openSheet(tbOpen(TB.layer, c)); },
+  "tb-go": () => { TB.qs = tbPlan(TB.layer, TB.cands); TB.i = 0; TB.ans = []; openSheet(tbQuestion()); },
+  "tb-ans": b => {
+    TB.ans[TB.i] = TB.qs[TB.i].q.options[Number(b.dataset.k)][1]; TB.i++;
+    openSheet(TB.i < TB.qs.length ? tbQuestion() : tbResult());
+  },
+  "tb-use": b => {
+    const r = TB.layer === "E" ? cur.er : cur.fr;
+    state.view[TB.layer] = r.findIndex(x => x.p.id === b.dataset.id);
+    state.tb = Object.assign({}, state.tb, { [TB.layer]: b.dataset.id });
+    save(); queueSend(); closeSheet(); rerender();
+  },
 };
 function onTap(e) {
   const b = e.target.closest("button, [data-act]");
@@ -1935,7 +2068,7 @@ function onTap(e) {
   if (b.classList.contains("opt")) return answer(b);
   if (d.cmp) { const [id, f] = d.cmp.split(":"); return openSheet(compareSheet(POWER[id], f)); }
   if (d.seg) { store.layer = d.seg; save(); return rerender(); }
-  if (d.swap) { state.view[d.swap] ^= 1; save(); return rerender(); }
+  if (d.swap) { state.view[d.swap] = 0; if (state.tb) delete state.tb[d.swap]; save(); queueSend(); return rerender(); }
   if (d.prof) { useProfile(d.prof); return go("home"); }
   if (d.del) {
     const s = store.profiles[d.del];
@@ -1969,7 +2102,7 @@ function payload() {
     element: er[0].p.name, elementPull: er[1].p.name, elementRating: state.rate.E || "",
     form: fr[0].p.name, formPull: fr[1].p.name, formRating: state.rate.F || "",
     notMe: Object.keys(state.notme).filter(k => state.notme[k]),
-    avoids: ["Combo: " + combo].concat(chosenPaths().map(c => c.p.name + ": " + (c.kind === "a" ? "+" : "") + c.path.name)),
+    avoids: ["Combo: " + combo].concat(Object.entries(state.tb || {}).filter(([l]) => state.view[l]).map(([l, id]) => "Tiebreak " + l + ": " + POWER[id].name), chosenPaths().map(c => c.p.name + ": " + (c.kind === "a" ? "+" : "") + c.path.name)),
     scores: Object.fromEntries(Object.keys(DIMS).map(k => [k, Math.round(s[k] * 100) / 100])),
     answers: QUESTIONS.map(q => state.answers[q.id]),
   };
