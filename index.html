@@ -1457,78 +1457,100 @@ function axis(D, p, q, d) {
   return `<div class="axis" aria-hidden="true"><span>${D.neg}</span><div class="axis-track">
     <i style="left:${pos(p.v[d])}%;--dc:${p.color}"></i><i style="left:${pos(q.v[d])}%;--dc:${q.color}"></i></div><span>${D.pos}</span></div>`;
 }
-// What each end of each axis looks like for each card, written to complete "They …" / "You …".
+// What each end (and the middle) of each axis looks like for each card, written to complete "They …" / "You …".
 // Tokens: {sub} subject (they/you), {obj} object (them/you), {pos} (their/your), {self} (themselves/yourself).
 const POLES = {
   R: {
+    mid: { gift: "can enjoy a crowd and still be fine on {pos} own, so {sub} adapt to either", shadow: "can end up neither fully out with people nor really resting alone",
+      edge: "can move between big groups and one-on-one depth, and connect the two", drains: "get drained by too much of either: nonstop company or long stretches alone",
+      threats: "risk never choosing which kind of life actually fits {obj}" },
     neg: { gift: "recharge alone and bring real depth back from it", shadow: "pull back into {pos} own world and leave people unreached",
-      edge: "grow by reaching out a little before {sub} feel ready", drains: "get drained by long stretches around people",
+      edge: "have a depth and focus that becomes a real advantage once {sub} share what {sub} find", drains: "get drained by long stretches around people",
       threats: "risk letting {pos} world shrink to what feels comfortable" },
     pos: { gift: "get energy from people and pull others into the moment", shadow: "fill every quiet moment with people and rarely sit alone with {self}",
-      edge: "grow by going deeper with a few people instead of wider with many", drains: "get drained by too much time alone",
+      edge: "can rally people and open doors that stay closed for others", drains: "get drained by too much time alone",
       threats: "risk spreading {pos} energy across so many people that none of it lands" } },
   P: {
+    mid: { gift: "can step forward when it’s needed and step back when it isn’t", shadow: "can hold back when {sub} should speak up, then speak up when {sub} could have waited",
+      edge: "can lead from the front or from behind, whichever the moment needs", drains: "get drained by being forced into either the spotlight or total silence",
+      threats: "risk staying unclear, even to {self}, about how much credit {sub} actually want" },
     neg: { gift: "work behind the scenes, making things happen without needing credit", shadow: "hold back {pos} voice, so people miss what {sub} actually think",
-      edge: "grow by letting people see {pos} work and {pos} views", drains: "get drained by being put on the spot",
+      edge: "earn trust by doing the work, so when {sub} do speak, people listen", drains: "get drained by being put on the spot",
       threats: "risk being overlooked for things {sub} quietly earned" },
     pos: { gift: "step out front, say what {sub} think, and let people see it", shadow: "can take up the room and miss the quieter voices in it",
-      edge: "grow by handing the spotlight to someone else", drains: "get drained by being ignored or talked over",
+      edge: "can put an idea in front of people and get it moving", drains: "get drained by being ignored or talked over",
       threats: "risk needing the reaction more than the result" } },
   B: {
+    mid: { gift: "keep a few close friends and a wider circle at the same time", shadow: "can split {self} between the close circle and the wide one and shortchange both",
+      edge: "can link the people {sub} are close to with the wider world around {obj}", drains: "get drained when either the close friendships or the wider ones get neglected",
+      threats: "risk friendships that end up neither very deep nor very wide" },
     neg: { gift: "connect with lots of people and bring different circles together", shadow: "keep things light, so few connections ever get deep",
-      edge: "grow by staying with a few people long enough to really know them", drains: "get drained by heavy obligations and being needed too much",
+      edge: "have a wide network that turns into chances for {obj} and everyone around {obj}", drains: "get drained by heavy obligations and being needed too much",
       threats: "risk having lots of friends and nobody to call when it’s hard" },
     pos: { gift: "go deep with a few people and stay for years", shadow: "hold on so tightly that losing anyone hits hard",
-      edge: "grow by letting new people in", drains: "get drained by small talk and shallow connections",
+      edge: "build the kind of trust that only comes with years, and people stake real things on it", drains: "get drained by small talk and shallow connections",
       threats: "risk a circle so closed it can’t grow" } },
   C: {
+    mid: { gift: "weigh the facts and the feelings together", shadow: "can get stuck going back and forth between what’s sensible and what feels right",
+      edge: "can translate between the people who think and the people who feel", drains: "get drained by people who ignore either the facts or the feelings",
+      threats: "risk deciding too late because both sides seem right" },
     neg: { gift: "think it through and say what’s true, even when it’s hard to hear", shadow: "can be right in a way that leaves people feeling unheard",
-      edge: "grow by letting feelings count as information", drains: "get drained by decisions made on mood instead of reasons",
+      edge: "bring the clear judgment a group badly needs when emotions run high", drains: "get drained by decisions made on mood instead of reasons",
       threats: "risk winning the argument and losing the person" },
     pos: { gift: "lead with feeling and make people feel understood", shadow: "soak up other people’s moods and lose track of {pos} own view",
-      edge: "grow by saying the hard thing even when it might hurt", drains: "get drained by coldness and tension nobody addresses",
+      edge: "read people well enough to lead, teach or heal, once {sub} aim it on purpose", drains: "get drained by coldness and tension nobody addresses",
       threats: "risk keeping the peace until it breaks" } },
   T: {
+    mid: { gift: "can move fast when it counts and slow down when it matters", shadow: "can rush the things that needed thought and stall on the things that needed action",
+      edge: "can match {pos} speed to the situation, which few people manage", drains: "get drained by being pushed to always rush or always wait",
+      threats: "risk picking the wrong speed for the moment" },
     neg: { gift: "take {pos} time and get it right", shadow: "can wait so long that the moment passes",
-      edge: "grow by acting before {sub} feel completely sure", drains: "get drained by being rushed",
+      edge: "make decisions that hold up, because {sub} thought them through", drains: "get drained by being rushed",
       threats: "risk planning instead of starting" },
     pos: { gift: "act fast and get things moving while others are still deciding", shadow: "jump before thinking and leave a trail of half-finished things",
-      edge: "grow by sticking with something past the first burst", drains: "get drained by slow, repetitive work",
+      edge: "can move first and catch chances before anyone else sees them", drains: "get drained by slow, repetitive work",
       threats: "risk starting far more than {sub} finish" } },
   G: {
+    mid: { gift: "plan what matters and improvise the rest", shadow: "can plan too loosely to rely on and too tightly to bend",
+      edge: "can give a group enough structure without crushing its spontaneity", drains: "get drained by both chaos and rigid rules",
+      threats: "risk half-planning things that needed either a real plan or none at all" },
     neg: { gift: "go with whatever happens and adapt on the fly", shadow: "drift without a plan, so the important things slip",
-      edge: "grow by building a little structure around what matters", drains: "get drained by rigid rules and fixed plans",
+      edge: "thrive in exactly the chaos and change that throws everyone else", drains: "get drained by rigid rules and fixed plans",
       threats: "risk letting circumstances choose for {obj}" },
     pos: { gift: "build the structure and plans that make things actually happen", shadow: "hold on to control and get thrown when plans change",
-      edge: "grow by loosening the plan and leaving room for surprise", drains: "get drained by chaos and last-minute changes",
+      edge: "turn ideas into finished things through structure most people don’t have", drains: "get drained by chaos and last-minute changes",
       threats: "risk holding on to a plan after it’s stopped working" } },
   H: {
+    mid: { gift: "keep what works and welcome new things once they prove themselves", shadow: "can hesitate between staying and changing until the choice gets made for {obj}",
+      edge: "can bridge the people who want to keep things and the people who want to change them", drains: "get drained by both change for its own sake and things that never change",
+      threats: "risk drifting into change, or out of it, without ever deciding" },
     neg: { gift: "keep what works and protect what deserves to last", shadow: "resist change even when it would help",
-      edge: "grow by trying one new thing on purpose", drains: "get drained by constant change and novelty for its own sake",
+      edge: "become the person people count on, because {sub} keep what matters going", drains: "get drained by constant change and novelty for its own sake",
       threats: "risk the world moving on without {obj}" },
     pos: { gift: "chase what’s new and see what something could become", shadow: "move on before things have time to take root",
-      edge: "grow by staying with one thing long enough for it to compound", drains: "get drained by routine and things staying the same",
+      edge: "spot what’s next early and help others get there", drains: "get drained by routine and things staying the same",
       threats: "risk always restarting and never building" } },
   I: {
+    mid: { gift: "feel things fully but rarely let them take over", shadow: "can show less than {sub} feel, then suddenly more than {sub} meant to",
+      edge: "can stay steady and still visibly care, which people trust", drains: "get drained by both drama and flatness",
+      threats: "risk people misreading how much {sub} actually feel" },
     neg: { gift: "stay calm and steady when things get intense", shadow: "can seem distant, even when {sub} care a lot",
-      edge: "grow by letting people see what moves {obj}", drains: "get drained by drama and people pushing for big reactions",
+      edge: "stay clear-headed in a crisis, which makes {obj} the one people turn to", drains: "get drained by drama and people pushing for big reactions",
       threats: "risk being read as cold" },
     pos: { gift: "feel everything at full strength and bring real intensity", shadow: "let moods steer {pos} choices and the room",
-      edge: "grow by giving {pos} intensity one direction", drains: "get drained by flatness and having to hide what {sub} feel",
+      edge: "bring energy and conviction that move people once {sub} point it somewhere", drains: "get drained by flatness and having to hide what {sub} feel",
       threats: "risk running hot until {sub} crash" } },
 };
 const PRON = { they: { sub: "they", obj: "them", pos: "their", self: "themselves" }, you: { sub: "you", obj: "you", pos: "your", self: "yourself" } };
-const side = v => Math.abs(v) < 0.75 ? null : v > 0 ? "pos" : "neg";
+const side = v => Math.abs(v) < 0.75 ? "mid" : v > 0 ? "pos" : "neg";
 function pole(d, v, f, who) {
-  const k = side(v);
-  return k ? POLES[d][k][f].replace(/\{(sub|obj|pos|self)\}/g, (_, t) => PRON[who][t]) : null;
+  return POLES[d][side(v)][f].replace(/\{(sub|obj|pos|self)\}/g, (_, t) => PRON[who][t]);
 }
 // The difference in one or two sentences: "They work behind the scenes…. You step out front…."
 function differ(p, q, d, f) {
   const D = DIMS[d], they = pole(d, q.v[d], f, "they"), you = pole(d, p.v[d], f, "you");
   if (side(q.v[d]) === side(p.v[d])) return `They go further toward ${D[side(q.v[d])]} than you: they ${they}.`;
-  const mid = who => `${who} sit in between on ${D.name}, with a bit of both.`;
-  return (they ? `They ${they}.` : mid("They")) + " " + (you ? `You ${you}.` : mid("You"));
+  return `They ${they}. You ${you}.`;
 }
 function compareSheet(p, f) {
   const items = contrasts(p).map(({ d, q }) => {
